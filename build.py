@@ -18,7 +18,7 @@ import sys
 ROOT = Path(__file__).parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'filters'
-VERSION = '0.10.0'
+VERSION = '0.11.0'
 NAME = 'Untranslate Web'
 # The only place the repository is named. GitHub redirects renamed repositories,
 # raw.githubusercontent.com included, but new installs should use the current name.
@@ -137,6 +137,10 @@ YOUTUBE_TITLE_PROBES = (
 )
 # Localized thumbnails live under i.ytimg.com/vi_lc/; after the module runs none should be left.
 YOUTUBE_THUMBNAIL_PROBES = (Probe('Translated thumbnails left', 'img[src*="_lc/"]', check=False, snippets=1),)
+YOUTUBE_SNIPPET_PROBES = (
+    Probe('Search description snippets', 'ytd-video-renderer yt-formatted-string.metadata-snippet-text', YOUTUBE_SEARCH,
+          check=False, context='ytd-video-renderer', snippets=1),
+)
 YOUTUBE_AUDIO_PROBES = (Probe('Player', '#movie_player', YOUTUBE_WATCH, when='ytd-watch-flexy', snippets=0),)
 YOUTUBE_DETAILS_PROBES = (
     Probe('Description', '#description-inline-expander yt-attributed-string', YOUTUBE_WATCH, when='ytd-watch-metadata', snippets=1),
@@ -198,6 +202,10 @@ MODULES = [
     Module('youtube-titles', 'YouTube', 'Original video titles', 'main', tuple(YOUTUBE_WWW), 'youtube-titles.js',
            subscription=('youtube-titles.txt', 'YouTube Titles', 'Prefer original video titles.'),
            probes=YOUTUBE_TITLE_PROBES),
+    Module('youtube-snippets', 'YouTube', 'Original description snippets in search results', 'main', tuple(YOUTUBE_WWW),
+           'youtube-snippets.js',
+           subscription=('youtube-snippets.txt', 'YouTube Description Snippets', 'Prefer original description snippets in search results.'),
+           probes=YOUTUBE_SNIPPET_PROBES),
     Module('youtube-audio', 'YouTube', 'Original audio track instead of AI dubbing', 'main', tuple(YOUTUBE_ALL), 'youtube-audio.js',
            subscription=('youtube-audio.txt', 'YouTube Audio', 'Prefer original audio tracks.'),
            probes=YOUTUBE_AUDIO_PROBES),
@@ -209,7 +217,7 @@ MODULES = [
            probes=YOUTUBE_THUMBNAIL_PROBES),
     Module('social-originals', 'Social sites', 'Click "Show original" on X, LinkedIn, Facebook, Instagram and Threads', 'optional',
            tuple(SOCIAL), 'social-originals.js'),
-    Module('youtube-details', 'YouTube', 'Original descriptions and channel names', 'optional', tuple(YOUTUBE_WWW),
+    Module('youtube-details', 'YouTube', 'Original descriptions and channel names on watch pages', 'optional', tuple(YOUTUBE_WWW),
            'youtube-details.js', probes=YOUTUBE_DETAILS_PROBES),
     # The AdGuard and uBlock lists get only the selectors; the userscript also runs
     # google-no-ai.js, which collapses the wrappers around the AI Overview.
@@ -300,7 +308,7 @@ def main_filter(no_ai: bool = False) -> str:
     ] if no_ai else []
     return '\n'.join([
         f'! Title: {NAME} — {title}',
-        '! Description: Prefer original Google results, bypass translated pages, strip Reddit tl, restore YouTube titles/thumbnails/audio (best effort).' + ai_note,
+        '! Description: Prefer original Google results, bypass translated pages, strip Reddit tl, restore YouTube titles/thumbnails/snippets/audio (best effort).' + ai_note,
         f'! Version: {VERSION}',
         '! Expires: 3 days',
         f'! Homepage: {REPO}',
@@ -323,9 +331,10 @@ def main_filter(no_ai: bool = False) -> str:
         '! Microsoft Learn — leave machine-translated docs for the original English page unless #keep-translation is present.',
         MODULE['microsoft-learn'].script_rule(),
         '!',
-        '! YouTube — original title, thumbnail and audio, experimental.',
+        '! YouTube — original title, thumbnail, description snippet and audio, experimental.',
         MODULE['youtube-titles'].script_rule(),
         MODULE['youtube-original-thumbnails'].script_rule(),
+        MODULE['youtube-snippets'].script_rule(),
         MODULE['youtube-audio'].script_rule(),
         *ai_section,
     ]) + '\n'

@@ -21,6 +21,7 @@ const code = {
   titles: () => compiled('__agOriginalTitlesInstalled'),
   audio: () => compiled('__agOriginalAudioInstalled'),
   thumbnails: () => compiled('__agOriginalThumbnailsInstalled'),
+  snippets: () => compiled('__agOriginalSnippetsInstalled'),
   details: () => compiled('__agOriginalDetailsInstalled'),
   social: () => compiled('__agSocialOriginalsInstalled'),
   reddit: () => compiled('__agOriginalRedditInstalled'),

@@ -787,13 +787,13 @@ function testUserscript() {
   // Defaults, without saved settings: main modules on, everything else off.
   assert.deepEqual(userscriptRun('www.google.de', { gm: null }), ['__agOriginalGoogleSearchInstalled']);
   assert.deepEqual(userscriptRun('www.reddit.com', { gm: null }), ['__agOriginalRedditInstalled']);
-  assert.deepEqual(userscriptRun('www.youtube.com', { gm: null }), ['__agOriginalAudioInstalled', '__agOriginalThumbnailsInstalled', '__agOriginalTitlesInstalled']);
+  assert.deepEqual(userscriptRun('www.youtube.com', { gm: null }), ['__agOriginalAudioInstalled', '__agOriginalSnippetsInstalled', '__agOriginalThumbnailsInstalled', '__agOriginalTitlesInstalled']);
   assert.deepEqual(userscriptRun('x.com', { gm: null }), [], 'Optional modules are off by default');
   assert.deepEqual(userscriptRun('example.com', { gm: null }), []);
 
   // Saved settings apply on every site; unknown ids are ignored, new modules get their default.
   assert.deepEqual(userscriptRun('www.youtube.com', { gm: { 'youtube-audio': false, 'youtube-original-thumbnails': false, 'youtube-captions': true, bogus: true } }),
-    ['__agExperimentalCaptionsInstalled', '__agOriginalTitlesInstalled']);
+    ['__agExperimentalCaptionsInstalled', '__agOriginalSnippetsInstalled', '__agOriginalTitlesInstalled']);
   assert.ok(userscriptRun('www.youtube.com', { gm: { 'youtube-thumbnails': false } }).includes('__agOriginalThumbnailsInstalled'),
     'Settings saved while thumbnails were experimental do not keep them off');
   assert.deepEqual(userscriptRun('www.google.de', { gm: { 'google-search': false } }), []);
@@ -831,7 +831,7 @@ async function testUserscriptSettingsPanel() {
   const sites = [...root.querySelectorAll('h2')].map(h2 => h2.textContent);
   assert.deepEqual(sites, ['Reddit', 'Google Search', 'Google Translate', 'Microsoft Learn', 'YouTube', 'Social sites']);
   const boxes = [...root.querySelectorAll('label')].map(label => [label.textContent, label.querySelector('input').checked]);
-  assert.equal(boxes.length, 13);
+  assert.equal(boxes.length, 14);
   for (const [text, checked] of boxes) {
     if (/Experimental|Optional|Extra/.test(text)) assert.equal(checked, false, `${text} is off by default`);
     else assert.equal(checked, true, `${text} is on by default`);
@@ -849,7 +849,7 @@ async function testUserscriptSettingsPanel() {
   assert.equal(saved[0][1]['reddit-links'], false);
   assert.equal(saved[0][1]['youtube-original-thumbnails'], true);
   assert.equal(saved[0][1]['youtube-captions'], false);
-  assert.equal(Object.keys(saved[0][1]).length, 13);
+  assert.equal(Object.keys(saved[0][1]).length, 14);
   // Escape closes it.
   window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
   window.document.querySelector('#untranslate-web-settings')?.remove();
@@ -1013,9 +1013,55 @@ async function testThumbnails() {
   dom.window.close();
 }
 
+async function testSnippets() {
+  const card = (id, text) => `<ytd-video-renderer id="c${id}"><a id="thumbnail" href="/watch?v=${id}"></a><a id="video-title" href="/watch?v=${id}">Title</a>
+    <div class="metadata-snippet-container"><yt-formatted-string class="metadata-snippet-text">${text}</yt-formatted-string></div></ytd-video-renderer>`;
+  const original = 'GTA 6 is a failure where it actually counts\u2014Wall Street. Take-Two Interactive (TTWO), the parent company of Rockstar Games, just watched billions of dollars get wiped off its stock price.';
+  const translated = 'GTA 6 é um fracasso onde realmente importa: em Wall Street. A Take-Two Interactive (TTWO), empresa controladora da Rockstar ...';
+  const dom = page(card('aaaaaaaaaaa', translated) + card('bbbbbbbbbbb', 'Already the original text of this video ...') +
+    card('ccccccccccc', 'Texto traduzido sem resposta ...'), 'https://www.youtube.com/results?search_query=gta');
+  const { window } = dom;
+  const requests = [];
+  const descriptions = { aaaaaaaaaaa: original, bbbbbbbbbbb: 'Already the original text of this video, and more.' };
+  window.fetch = (url, init) => {
+    const body = JSON.parse(init.body);
+    requests.push({ url, credentials: init.credentials, videoId: body.videoId, client: body.context.client });
+    if (!(body.videoId in descriptions)) return Promise.resolve({ ok: false, json: async () => null });
+    return Promise.resolve({ ok: true, json: async () => ({ videoDetails: { videoId: body.videoId, shortDescription: descriptions[body.videoId] } }) });
+  };
+  window.eval(code.snippets());
+  await sleep(120);
+  const text = id => window.document.querySelector(`#c${id} .metadata-snippet-text`);
+  assert.equal(requests.length, 3);
+  assert.equal(requests[0].url, '/youtubei/v1/player?prettyPrint=false');
+  assert.equal(requests[0].credentials, 'omit', 'Anonymous requests');
+  assert.equal(requests[0].client.clientName, 'WEB');
+  assert.ok(text('aaaaaaaaaaa').textContent.startsWith('GTA 6 is a failure where it actually counts'));
+  assert.ok(text('aaaaaaaaaaa').textContent.endsWith(' ...'), 'Cut like YouTube cuts its snippet');
+  assert.ok(text('aaaaaaaaaaa').textContent.length <= translated.length + 4);
+  assert.equal(text('aaaaaaaaaaa').title, translated, 'Translation kept as a tooltip');
+  assert.equal(text('bbbbbbbbbbb').textContent, 'Already the original text of this video ...', 'Original snippets are left alone');
+  assert.equal(text('ccccccccccc').textContent, 'Texto traduzido sem resposta ...', 'Failed lookups leave the snippet');
+
+  // YouTube re-renders the card with the translated text again: restored from cache, no new request.
+  text('aaaaaaaaaaa').textContent = translated;
+  await sleep(120);
+  assert.ok(text('aaaaaaaaaaa').textContent.startsWith('GTA 6 is a failure'));
+  assert.equal(requests.length, 3);
+
+  // A recycled card for another video.
+  descriptions.ddddddddddd = 'Uma descrição original em português.';
+  const recycled = window.document.querySelector('#cbbbbbbbbbbb');
+  for (const link of recycled.querySelectorAll('a')) link.setAttribute('href', '/watch?v=ddddddddddd');
+  text('bbbbbbbbbbb').textContent = 'An English translation of it ...';
+  await sleep(120);
+  assert.equal(text('bbbbbbbbbbb').textContent, 'Uma descrição original em português.');
+  dom.window.close();
+}
+
 function testModularFilters() {
   const main = read('original-language-adguard.txt').split('\n');
-  for (const file of ['google-search.txt', 'google-translate.txt', 'reddit.txt', 'youtube-titles.txt', 'youtube-thumbnails.txt', 'youtube-audio.txt']) {
+  for (const file of ['google-search.txt', 'google-translate.txt', 'reddit.txt', 'youtube-titles.txt', 'youtube-thumbnails.txt', 'youtube-snippets.txt', 'youtube-audio.txt']) {
     const rules = read(file).split('\n').filter(line => line && !line.startsWith('!'));
     assert.ok(rules.length > 0);
     for (const rule of rules) assert.ok(main.includes(rule), file + ' must reuse the main rule exactly');
@@ -1040,6 +1086,7 @@ async function main() {
   await testTitlesOffscreenWait();
   await testTitlesNavigation();
   await testThumbnails();
+  await testSnippets();
   await testAudioShorts();
   await testAudioGivesUp();
   await testAudioNoPlayer();
