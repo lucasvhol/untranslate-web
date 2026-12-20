@@ -792,8 +792,10 @@ function testUserscript() {
   assert.deepEqual(userscriptRun('example.com', { gm: null }), []);
 
   // Saved settings apply on every site; unknown ids are ignored, new modules get their default.
-  assert.deepEqual(userscriptRun('www.youtube.com', { gm: { 'youtube-audio': false, 'youtube-thumbnails': false, 'youtube-captions': true, bogus: true } }),
+  assert.deepEqual(userscriptRun('www.youtube.com', { gm: { 'youtube-audio': false, 'youtube-original-thumbnails': false, 'youtube-captions': true, bogus: true } }),
     ['__agExperimentalCaptionsInstalled', '__agOriginalTitlesInstalled']);
+  assert.ok(userscriptRun('www.youtube.com', { gm: { 'youtube-thumbnails': false } }).includes('__agOriginalThumbnailsInstalled'),
+    'Settings saved while thumbnails were experimental do not keep them off');
   assert.deepEqual(userscriptRun('www.google.de', { gm: { 'google-search': false } }), []);
   assert.deepEqual(userscriptRun('www.google.de', { gm: { 'google-scroll-guard': true, 'google-youtube-titles': true } }),
     ['__agExperimentalGoogleYouTubeInstalled', '__agExperimentalScrollGuardInstalled', '__agOriginalGoogleSearchInstalled']);
@@ -845,7 +847,7 @@ async function testUserscriptSettingsPanel() {
   assert.equal(saved.length, 1);
   assert.equal(saved[0][0], 'settings');
   assert.equal(saved[0][1]['reddit-links'], false);
-  assert.equal(saved[0][1]['youtube-thumbnails'], true);
+  assert.equal(saved[0][1]['youtube-original-thumbnails'], true);
   assert.equal(saved[0][1]['youtube-captions'], false);
   assert.equal(Object.keys(saved[0][1]).length, 13);
   // Escape closes it.

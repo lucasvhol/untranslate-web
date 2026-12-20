@@ -201,7 +201,9 @@ MODULES = [
     Module('youtube-audio', 'YouTube', 'Original audio track instead of AI dubbing', 'main', tuple(YOUTUBE_ALL), 'youtube-audio.js',
            subscription=('youtube-audio.txt', 'YouTube Audio', 'Prefer original audio tracks.'),
            probes=YOUTUBE_AUDIO_PROBES),
-    Module('youtube-thumbnails', 'YouTube', 'Original thumbnails instead of translated ones', 'main',
+    # Was the experimental 'youtube-thumbnails' (off by default). A new id, so settings saved
+    # while it was off don't keep it off now that it is a main module.
+    Module('youtube-original-thumbnails', 'YouTube', 'Original thumbnails instead of translated ones', 'main',
            tuple(YOUTUBE_WWW_MOBILE), 'youtube-thumbnails.js',
            subscription=('youtube-thumbnails.txt', 'YouTube Thumbnails', 'Prefer original thumbnails.'),
            probes=YOUTUBE_THUMBNAIL_PROBES),
@@ -323,7 +325,7 @@ def main_filter(no_ai: bool = False) -> str:
         '!',
         '! YouTube — original title, thumbnail and audio, experimental.',
         MODULE['youtube-titles'].script_rule(),
-        MODULE['youtube-thumbnails'].script_rule(),
+        MODULE['youtube-original-thumbnails'].script_rule(),
         MODULE['youtube-audio'].script_rule(),
         *ai_section,
     ]) + '\n'
