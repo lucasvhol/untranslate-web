@@ -20,32 +20,6 @@ const page = (html, url) => {
   return dom;
 };
 
-async function testThumbnails() {
-  const id = 'abcdefghijk';
-  const dom = page(`<ytd-rich-item-renderer><a href="/watch?v=${id}"><img id="t" src="https://i.ytimg.com/vi_lc/${id}/hqdefault_pt.jpg?sqp=x" srcset="a 1x"></a></ytd-rich-item-renderer>` +
-    '<img id="plain" src="https://i.ytimg.com/vi/zzzzzzzzzzz/hqdefault.jpg">', 'https://www.youtube.com/');
-  const { document } = dom.window;
-  dom.window.eval(compiled('__agExperimentalThumbnailsInstalled'));
-  const img = document.querySelector('#t');
-  assert.equal(img.getAttribute('src'), `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
-  assert.equal(img.hasAttribute('srcset'), false);
-  assert.equal(document.querySelector('#plain').getAttribute('src'), 'https://i.ytimg.com/vi/zzzzzzzzzzz/hqdefault.jpg');
-
-  // Lazy-loaded: YouTube sets src later; id taken from the card when the path has none.
-  const lazy = document.createElement('img');
-  document.querySelector('a').append(lazy);
-  await sleep(0);
-  lazy.setAttribute('src', 'https://i.ytimg.com/vi_lc/other/hq720_pt-BR.jpg');
-  await sleep(0);
-  assert.equal(lazy.getAttribute('src'), `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
-
-  // A failing original goes back to the translated image and is left alone.
-  lazy.dispatchEvent(new dom.window.Event('error'));
-  await sleep(0);
-  assert.equal(lazy.getAttribute('src'), 'https://i.ytimg.com/vi_lc/other/hq720_pt-BR.jpg');
-  dom.window.close();
-}
-
 async function testCaptions() {
   const dom = page('<div id="movie_player"></div>', 'https://www.youtube.com/watch?v=abcdefghijk');
   const { document } = dom.window;
@@ -161,7 +135,7 @@ async function testGoogleYouTube() {
 }
 
 (async () => {
-  for (const test of [testThumbnails, testCaptions, testScrollGuard, testGoogleYouTube]) {
+  for (const test of [testCaptions, testScrollGuard, testGoogleYouTube]) {
     await test();
     console.log(`ok ${test.name}`);
   }

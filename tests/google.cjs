@@ -37,7 +37,7 @@ function testOptionalSocial() {
 function main() {
   const compiled = read('original-language-adguard.txt');
   const rules = mainRules();
-  assert.equal(rules.length, 6);
+  assert.equal(rules.length, 7);
   assert.ok(compiled.includes('||reddit.com^$removeparam=tl'));
   assert.ok(compiled.includes('www.google.com.br'));
   assert.ok(!compiled.includes('$urlskip='), 'uBlock-only rule must not be included');

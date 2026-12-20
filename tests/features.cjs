@@ -787,13 +787,15 @@ function testUserscript() {
   // Defaults, without saved settings: main modules on, everything else off.
   assert.deepEqual(userscriptRun('www.google.de', { gm: null }), ['__agOriginalGoogleSearchInstalled']);
   assert.deepEqual(userscriptRun('www.reddit.com', { gm: null }), ['__agOriginalRedditInstalled']);
-  assert.deepEqual(userscriptRun('www.youtube.com', { gm: null }), ['__agOriginalAudioInstalled', '__agOriginalTitlesInstalled']);
+  assert.deepEqual(userscriptRun('www.youtube.com', { gm: null }), ['__agOriginalAudioInstalled', '__agOriginalThumbnailsInstalled', '__agOriginalTitlesInstalled']);
   assert.deepEqual(userscriptRun('x.com', { gm: null }), [], 'Optional modules are off by default');
   assert.deepEqual(userscriptRun('example.com', { gm: null }), []);
 
   // Saved settings apply on every site; unknown ids are ignored, new modules get their default.
-  assert.deepEqual(userscriptRun('www.youtube.com', { gm: { 'youtube-audio': false, 'youtube-thumbnails': true, bogus: true } }),
-    ['__agExperimentalThumbnailsInstalled', '__agOriginalTitlesInstalled']);
+  assert.deepEqual(userscriptRun('www.youtube.com', { gm: { 'youtube-audio': false, 'youtube-original-thumbnails': false, 'youtube-captions': true, bogus: true } }),
+    ['__agExperimentalCaptionsInstalled', '__agOriginalTitlesInstalled']);
+  assert.ok(userscriptRun('www.youtube.com', { gm: { 'youtube-thumbnails': false } }).includes('__agOriginalThumbnailsInstalled'),
+    'Settings saved while thumbnails were experimental do not keep them off');
   assert.deepEqual(userscriptRun('www.google.de', { gm: { 'google-search': false } }), []);
   assert.deepEqual(userscriptRun('www.google.de', { gm: { 'google-scroll-guard': true, 'google-youtube-titles': true } }),
     ['__agExperimentalGoogleYouTubeInstalled', '__agExperimentalScrollGuardInstalled', '__agOriginalGoogleSearchInstalled']);
@@ -845,7 +847,8 @@ async function testUserscriptSettingsPanel() {
   assert.equal(saved.length, 1);
   assert.equal(saved[0][0], 'settings');
   assert.equal(saved[0][1]['reddit-links'], false);
-  assert.equal(saved[0][1]['youtube-thumbnails'], false);
+  assert.equal(saved[0][1]['youtube-original-thumbnails'], true);
+  assert.equal(saved[0][1]['youtube-captions'], false);
   assert.equal(Object.keys(saved[0][1]).length, 13);
   // Escape closes it.
   window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
@@ -965,9 +968,54 @@ function testNoAiVariant() {
   dom.window.close();
 }
 
+async function testThumbnails() {
+  const id = 'abcdefghijk';
+  // Same markup as a live search result (Dec 2026): vi_lc/<id>/hq720_pt.jpg.
+  const dom = page(`<ytd-video-renderer><a href="/watch?v=${id}"><img id="t" src="https://i.ytimg.com/vi_lc/${id}/hq720_pt.jpg?sqp=x&amp;rs=y" srcset="a 1x"></a></ytd-video-renderer>` +
+    '<img id="plain" src="https://i.ytimg.com/vi/zzzzzzzzzzz/hq720_custom_1.jpg">' +
+    '<img id="ab" src="https://i.ytimg.com/vi/zzzzzzzzzzz/hqdefault_4933.jpg">', 'https://www.youtube.com/');
+  const { document } = dom.window;
+  dom.window.eval(code.thumbnails());
+  const img = document.querySelector('#t');
+  assert.equal(img.getAttribute('src'), `https://i.ytimg.com/vi/${id}/hq720.jpg`, 'Same size as the localized image');
+  assert.equal(img.hasAttribute('srcset'), false);
+  assert.equal(document.querySelector('#plain').getAttribute('src'), 'https://i.ytimg.com/vi/zzzzzzzzzzz/hq720_custom_1.jpg', 'A/B test thumbnails are not translations');
+  assert.equal(document.querySelector('#ab').getAttribute('src'), 'https://i.ytimg.com/vi/zzzzzzzzzzz/hqdefault_4933.jpg');
+
+  // No hq720 for this video: YouTube answers with a 120x90 placeholder, so hqdefault is next.
+  Object.defineProperties(img, { naturalWidth: { value: 120, configurable: true }, naturalHeight: { value: 90, configurable: true } });
+  img.dispatchEvent(new dom.window.Event('load'));
+  assert.equal(img.getAttribute('src'), `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
+  Object.defineProperties(img, { naturalWidth: { value: 480 }, naturalHeight: { value: 360 } });
+  img.dispatchEvent(new dom.window.Event('load'));
+  img.dispatchEvent(new dom.window.Event('error'));
+  assert.equal(img.getAttribute('src'), `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, 'Done once a real image loaded');
+
+  // Lazy-loaded: YouTube sets src later; id taken from the card when the path has none.
+  const lazy = document.createElement('img');
+  document.querySelector('a').append(lazy);
+  await sleep(0);
+  lazy.setAttribute('src', 'https://i.ytimg.com/vi_lc/other/hqdefault_pt-BR.jpg');
+  await sleep(0);
+  assert.equal(lazy.getAttribute('src'), `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
+
+  // Every original fails: the translated image comes back and is left alone.
+  lazy.dispatchEvent(new dom.window.Event('error'));
+  await sleep(0);
+  assert.equal(lazy.getAttribute('src'), 'https://i.ytimg.com/vi_lc/other/hqdefault_pt-BR.jpg');
+
+  // webp variant keeps its format.
+  const webp = document.createElement('img');
+  webp.setAttribute('src', `https://i.ytimg.com/vi_webp_lc/${id}/mqdefault_es-419.webp`);
+  document.body.append(webp);
+  await sleep(0);
+  assert.equal(webp.getAttribute('src'), `https://i.ytimg.com/vi_webp/${id}/mqdefault.webp`);
+  dom.window.close();
+}
+
 function testModularFilters() {
   const main = read('original-language-adguard.txt').split('\n');
-  for (const file of ['google-search.txt', 'google-translate.txt', 'reddit.txt', 'youtube-titles.txt', 'youtube-audio.txt']) {
+  for (const file of ['google-search.txt', 'google-translate.txt', 'reddit.txt', 'youtube-titles.txt', 'youtube-thumbnails.txt', 'youtube-audio.txt']) {
     const rules = read(file).split('\n').filter(line => line && !line.startsWith('!'));
     assert.ok(rules.length > 0);
     for (const rule of rules) assert.ok(main.includes(rule), file + ' must reuse the main rule exactly');
@@ -991,6 +1039,7 @@ async function main() {
   await testTitlesPendingTimeout();
   await testTitlesOffscreenWait();
   await testTitlesNavigation();
+  await testThumbnails();
   await testAudioShorts();
   await testAudioGivesUp();
   await testAudioNoPlayer();

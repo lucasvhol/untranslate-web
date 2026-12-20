@@ -114,11 +114,12 @@ When combining the two, uBO can strip Reddit's translation parameter before the 
 | Microsoft Learn | Redirect machine-translated documentation to English (`en-us`); keep human translations | Yes | Yes | — |
 | Reddit | Remove `tl` translation parameters from links and page navigation | Yes | Yes | Network only |
 | YouTube titles | Restore original titles on feeds, search, watch pages, Shorts, end screens and miniplayer | Yes | Yes | — |
+| YouTube thumbnails | Replace AI-translated thumbnails with the uploader's original, before paint | Yes | Yes | — |
 | YouTube audio | Prefer original audio tracks, including on supported Shorts players | Yes | Yes | — |
 | Google AI | Hide AI Overviews and AI Mode entry points | Opt-in | No AI list | No AI list |
 | YouTube details | Restore original descriptions and channel names | Opt-in | Optional list | — |
 | Social originals | Click known “Show original” controls on X, LinkedIn, Facebook, Instagram and Threads | Opt-in | Optional list | — |
-| Experimental modules | Original thumbnails, untranslated captions, Google scroll guard and YouTube results in Google | Opt-in | Experimental list | — |
+| Experimental modules | Untranslated captions, Google scroll guard and YouTube results in Google | Opt-in | Experimental list | — |
 
 Support indicates that the feature is included in the distribution, not that every live page or browser configuration has been verified. Website-specific restoration is best-effort.
 
@@ -144,6 +145,7 @@ Use these instead of a main list to select individual features.
 | Microsoft Learn | Redirect machine-translated documentation to en-us | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fmicrosoft-learn.txt&title=Untranslate%20Web%20-%20Microsoft%20Learn) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/microsoft-learn.txt) |
 | Reddit | Remove translation parameters and clean links | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Freddit.txt&title=Untranslate%20Web%20-%20Reddit) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/reddit.txt) |
 | YouTube titles | Restore original video titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-titles.txt&title=Untranslate%20Web%20-%20YouTube%20titles) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-titles.txt) |
+| YouTube thumbnails | Prefer original thumbnails | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-thumbnails.txt&title=Untranslate%20Web%20-%20YouTube%20thumbnails) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-thumbnails.txt) |
 | YouTube audio | Prefer original audio tracks | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-audio.txt&title=Untranslate%20Web%20-%20YouTube%20audio) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-audio.txt) |
 | Hide Google AI | Hide AI Overviews and AI Mode entry points | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fgoogle-no-ai.txt&title=Untranslate%20Web%20-%20Hide%20Google%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/google-no-ai.txt) |
 
@@ -176,7 +178,6 @@ Choose one. Unlike [Reroute Web](https://github.com/lucasvhol/reroute-web), this
 
 | Module | Scope | Behavior |
 | :--- | :--- | :--- |
-| Original thumbnails | Desktop and mobile YouTube | Replace localized thumbnail URLs; restore the translated image if the original fails |
 | Caption translation | Desktop YouTube | Remove automatic caption translation once per video without turning captions on or off |
 | Scroll guard | Google Search | Preserve scroll position when the main module reveals original results |
 | YouTube result titles | Google Search | Retrieve original video titles from YouTube oEmbed; preserve Google's title as a tooltip |
@@ -256,7 +257,7 @@ Untranslate Web is not a universal translation blocker. If the original text is 
 - **Google Search:** only recognized result layouts and verified original/translated pairs are restored. AI and knowledge-panel content are not treated as ordinary results.
 - **Reddit search results:** reconstructed titles are lowercase, lack punctuation, and may be truncated because they are derived from thread slugs. Translated snippets remain translated. Some URLs cannot be reconstructed.
 - **YouTube:** unseen video titles may briefly appear translated while metadata loads. Original titles are cached for up to seven days. Some videos have no usable oEmbed result or identifiable original audio track.
-- **YouTube coverage:** standard title restoration targets desktop YouTube; thumbnails and automatic captions have separate experimental controls. Chapters and full mobile-site parity are not provided. Optional descriptions preserve links and timestamps but may flatten hashtags and mentions.
+- **YouTube coverage:** standard title restoration targets desktop YouTube; original thumbnails cover desktop and mobile YouTube; automatic captions have a separate experimental control. Chapters and full mobile-site parity are not provided. Optional descriptions preserve links and timestamps but may flatten hashtags and mentions.
 - **Social sites:** original-post restoration depends on known button labels and can break when site layouts or languages change.
 - **Reddit account settings:** the project cleans URLs but does not change account language preferences.
 - **Google Maps:** no dedicated module; desktop Maps already offers manual review translation controls.

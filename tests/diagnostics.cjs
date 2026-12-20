@@ -70,7 +70,7 @@ async function testReport() {
   assert.match(report, /Document: lang=pt-BR/);
   assert.match(report, /google-search \[main\]: started/);
   assert.match(report, /google-no-ai \[extra\]: off/);
-  assert.match(report, /Other modules: reddit-links=on, .*youtube-thumbnails=off/);
+  assert.match(report, /Other modules: reddit-links=on, .*youtube-original-thumbnails=on, .*youtube-captions=off/);
   assert.match(report, /Installed: __agOriginalGoogleSearchInstalled/);
   assert.match(report, /google-search \/ Result cards: 2 match\(es\), ok/);
   assert.match(report, /google-search \/ Cards with a translate toggle: 2 match\(es\), info/);
