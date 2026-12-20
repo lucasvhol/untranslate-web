@@ -16,7 +16,6 @@ If you subscribed to `experimental/original-language-experimental-adguard.txt` (
 
 | Module (`src/`) | Sites | What it does | Idea from |
 |---|---|---|---|
-| `youtube-thumbnails.js` | www/m.youtube.com | Swaps localized thumbnails (`i.ytimg.com/vi_lc/<id>/…_<lang>.jpg`) for `i.ytimg.com/vi/<id>/hqdefault.jpg`. It runs at document-start, so the swap happens before paint. If the original fails to load, the translated image comes back. | YouTube-No-Translation |
 | `youtube-captions.js` | www.youtube.com | When captions come up **auto-translated** (the active track has `translationLanguage`), it shows the same track untranslated. It never turns captions on or off, and it only checks once per video, so if you pick auto-translate again yourself, that choice stays. | YouTube-No-Translation |
 | `google-scroll-guard.js` | Google Search | When the main filter clicks "Ver original" (a programmatic click, so `isTrusted === false`), it holds the scroll position until the layout settles (at most 2 s). Your own clicks, wheel, touch and keys are never blocked, and the back-button scroll restore is not affected. | no-google-search-translation (#44) |
 | `google-youtube-titles.js` | Google Search | YouTube results in Google show the original title from YouTube's oEmbed. Google's title is kept as a tooltip, and truncated titles are left alone. **This may not work in AdGuard at all.** See below. | no-google-search-translation |
@@ -53,7 +52,7 @@ This repository is MIT. Copying code from any of the three would make the result
 
 **YouTube-No-Translation** (the largest of the three: titles, audio, descriptions, channel names, chapters, notifications, thumbnails and subtitles, using oEmbed, the InnerTube `/youtubei/v1/player` endpoint or an optional Data API key)
 - Borrowed: translated-thumbnail detection and replacement, and caption control through `getOption`/`setOption('captions', …)`.
-- Already in the main filter: titles (oEmbed), original audio track, description and channel name (optional module).
+- Already in the main filter: titles (oEmbed), original thumbnails (moved from this list in 0.10.0), original audio track, description and channel name (optional module).
 - Candidates for later:
   - InnerTube `/youtubei/v1/player` as a title fallback when oEmbed returns 401/404 (videos with embedding off or age limits). This needs a change to `youtube-titles.js`, so it was left out for now.
   - Notification popup titles (`.ytd-notification-renderer .message`).

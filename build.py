@@ -18,7 +18,7 @@ import sys
 ROOT = Path(__file__).parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'filters'
-VERSION = '0.9.3'
+VERSION = '0.10.0'
 NAME = 'Untranslate Web'
 # The only place the repository is named. GitHub redirects renamed repositories,
 # raw.githubusercontent.com included, but new installs should use the current name.
@@ -94,7 +94,7 @@ YOUTUBE_WWW = ['www.youtube.com']
 YOUTUBE_ALL = ['youtube.com', 'youtube-nocookie.com']
 SOCIAL = ['x.com', 'twitter.com', 'linkedin.com', 'facebook.com',
           'instagram.com', 'threads.net', 'threads.com']
-YOUTUBE_EXPERIMENTAL = ['www.youtube.com', 'm.youtube.com']
+YOUTUBE_WWW_MOBILE = ['www.youtube.com', 'm.youtube.com']
 
 # Pages where the probes apply, tested against location.pathname + location.search.
 # Google Search: the result list, not Images, AI Mode or other tabs (udm=, tbm=).
@@ -135,6 +135,8 @@ YOUTUBE_TITLE_PROBES = (
     Probe('Related video titles', f'ytd-compact-video-renderer a#video-title, {YOUTUBE_LOCKUP_TITLES}', YOUTUBE_WATCH,
           when='#related a[href^="/watch?v="]', context=YOUTUBE_CARD),
 )
+# Localized thumbnails live under i.ytimg.com/vi_lc/; after the module runs none should be left.
+YOUTUBE_THUMBNAIL_PROBES = (Probe('Translated thumbnails left', 'img[src*="_lc/"]', check=False, snippets=1),)
 YOUTUBE_AUDIO_PROBES = (Probe('Player', '#movie_player', YOUTUBE_WATCH, when='ytd-watch-flexy', snippets=0),)
 YOUTUBE_DETAILS_PROBES = (
     Probe('Description', '#description-inline-expander yt-attributed-string', YOUTUBE_WATCH, when='ytd-watch-metadata', snippets=1),
@@ -199,6 +201,10 @@ MODULES = [
     Module('youtube-audio', 'YouTube', 'Original audio track instead of AI dubbing', 'main', tuple(YOUTUBE_ALL), 'youtube-audio.js',
            subscription=('youtube-audio.txt', 'YouTube Audio', 'Prefer original audio tracks.'),
            probes=YOUTUBE_AUDIO_PROBES),
+    Module('youtube-thumbnails', 'YouTube', 'Original thumbnails instead of translated ones', 'main',
+           tuple(YOUTUBE_WWW_MOBILE), 'youtube-thumbnails.js',
+           subscription=('youtube-thumbnails.txt', 'YouTube Thumbnails', 'Prefer original thumbnails.'),
+           probes=YOUTUBE_THUMBNAIL_PROBES),
     Module('social-originals', 'Social sites', 'Click "Show original" on X, LinkedIn, Facebook, Instagram and Threads', 'optional',
            tuple(SOCIAL), 'social-originals.js'),
     Module('youtube-details', 'YouTube', 'Original descriptions and channel names', 'optional', tuple(YOUTUBE_WWW),
@@ -207,9 +213,6 @@ MODULES = [
     # google-no-ai.js, which collapses the wrappers around the AI Overview.
     Module('google-no-ai', 'Google Search', 'Hide AI Overviews and AI Mode', 'extra', tuple(GOOGLE_DOMAINS),
            'google-no-ai.js', css=tuple(GOOGLE_AI_SELECTORS), probes=GOOGLE_NO_AI_PROBES),
-    Module('youtube-thumbnails', 'YouTube', 'Original thumbnails instead of translated ones', 'experimental',
-           tuple(YOUTUBE_EXPERIMENTAL), EXPERIMENTAL_SRC / 'youtube-thumbnails.js',
-           note='YouTube: replace translated thumbnails with the original (idea: YouG-o/YouTube-No-Translation).'),
     Module('youtube-captions', 'YouTube', 'Turn off automatic caption translation', 'experimental', ('www.youtube.com',),
            EXPERIMENTAL_SRC / 'youtube-captions.js',
            note='YouTube: turn off automatic caption translation once per video (idea: YouG-o/YouTube-No-Translation).'),
@@ -295,7 +298,7 @@ def main_filter(no_ai: bool = False) -> str:
     ] if no_ai else []
     return '\n'.join([
         f'! Title: {NAME} — {title}',
-        '! Description: Prefer original Google results, bypass translated pages, strip Reddit tl, restore YouTube titles/audio (best effort).' + ai_note,
+        '! Description: Prefer original Google results, bypass translated pages, strip Reddit tl, restore YouTube titles/thumbnails/audio (best effort).' + ai_note,
         f'! Version: {VERSION}',
         '! Expires: 3 days',
         f'! Homepage: {REPO}',
@@ -318,8 +321,9 @@ def main_filter(no_ai: bool = False) -> str:
         '! Microsoft Learn — leave machine-translated docs for the original English page unless #keep-translation is present.',
         MODULE['microsoft-learn'].script_rule(),
         '!',
-        '! YouTube — original title and audio, experimental.',
+        '! YouTube — original title, thumbnail and audio, experimental.',
         MODULE['youtube-titles'].script_rule(),
+        MODULE['youtube-thumbnails'].script_rule(),
         MODULE['youtube-audio'].script_rule(),
         *ai_section,
     ]) + '\n'

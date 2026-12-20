@@ -20,6 +20,7 @@ const code = {
   proxy: () => compiled('google-proxy: leaving translated page'),
   titles: () => compiled('__agOriginalTitlesInstalled'),
   audio: () => compiled('__agOriginalAudioInstalled'),
+  thumbnails: () => compiled('__agOriginalThumbnailsInstalled'),
   details: () => compiled('__agOriginalDetailsInstalled'),
   social: () => compiled('__agSocialOriginalsInstalled'),
   reddit: () => compiled('__agOriginalRedditInstalled'),

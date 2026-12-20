@@ -70,10 +70,10 @@ async function main() {
   const compiled = read('original-language-adguard.txt').split('\n');
   assert.ok(compiled.includes('||reddit.com^$removeparam=tl'));
   const rules = mainRules();
-  assert.equal(rules.length, 6);
+  assert.equal(rules.length, 7);
   for (const rule of rules) new vm.Script(rule.split('#%#')[1]);
   await testAudio();
   await testTitles();
-  console.log('PASS: Reddit rule, six JS rule syntax checks, audio selection, title restoration');
+  console.log('PASS: Reddit rule, seven JS rule syntax checks, audio selection, title restoration');
 }
 main().catch(err => { console.error(err); process.exitCode = 1; });

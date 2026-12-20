@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True  # Keep the repository free of __pycache__.
 
 import build  # noqa: E402  (needs the repository root on sys.path)
 
-VERSION = '0.3.0'
+VERSION = '0.4.0'
 FILENAME = 'original-language-experimental-adguard.txt'
 OUT = HERE / 'filters'
 # Modules are declared in build.py's MODULES manifest with group='experimental'.
