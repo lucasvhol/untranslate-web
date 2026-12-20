@@ -115,9 +115,10 @@ When combining the two, uBO can strip Reddit's translation parameter before the 
 | Reddit | Remove `tl` translation parameters from links and page navigation | Yes | Yes | Network only |
 | YouTube titles | Restore original titles on feeds, search, watch pages, Shorts, end screens and miniplayer | Yes | Yes | — |
 | YouTube thumbnails | Replace AI-translated thumbnails with the uploader's original, before paint | Yes | Yes | — |
+| YouTube description snippets | Restore the original description snippet under search results (YouTube's own player data, anonymous requests) | Yes | Yes | — |
 | YouTube audio | Prefer original audio tracks, including on supported Shorts players | Yes | Yes | — |
 | Google AI | Hide AI Overviews and AI Mode entry points | Opt-in | No AI list | No AI list |
-| YouTube details | Restore original descriptions and channel names | Opt-in | Optional list | — |
+| YouTube details | Restore original descriptions and channel names on watch pages | Opt-in | Optional list | — |
 | Social originals | Click known “Show original” controls on X, LinkedIn, Facebook, Instagram and Threads | Opt-in | Optional list | — |
 | Experimental modules | Untranslated captions, Google scroll guard and YouTube results in Google | Opt-in | Experimental list | — |
 
@@ -146,6 +147,7 @@ Use these instead of a main list to select individual features.
 | Reddit | Remove translation parameters and clean links | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Freddit.txt&title=Untranslate%20Web%20-%20Reddit) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/reddit.txt) |
 | YouTube titles | Restore original video titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-titles.txt&title=Untranslate%20Web%20-%20YouTube%20titles) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-titles.txt) |
 | YouTube thumbnails | Prefer original thumbnails | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-thumbnails.txt&title=Untranslate%20Web%20-%20YouTube%20thumbnails) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-thumbnails.txt) |
+| YouTube description snippets | Prefer original description snippets in search | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-snippets.txt&title=Untranslate%20Web%20-%20YouTube%20snippets) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-snippets.txt) |
 | YouTube audio | Prefer original audio tracks | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-audio.txt&title=Untranslate%20Web%20-%20YouTube%20audio) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-audio.txt) |
 | Hide Google AI | Hide AI Overviews and AI Mode entry points | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fgoogle-no-ai.txt&title=Untranslate%20Web%20-%20Hide%20Google%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/google-no-ai.txt) |
 
