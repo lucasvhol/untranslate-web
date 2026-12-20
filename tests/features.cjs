@@ -210,6 +210,48 @@ async function testSearchReddit() {
   assert.equal(get('ai').href, thread + '?tl=pt-br', 'AI citations are left alone');
   assert.equal(get('ai').h3.textContent, pt);
   assert.equal(dom.window.location.href, 'https://www.google.com.br/search?q=tim+sweeney+csam', 'The search is never changed');
+  dom.window.close();
+  await testSearchRedditSitelinks();
+  return testSearchRedditRerender(thread, pt, card, fixed);
+}
+
+// Sitelinks under a Reddit result (seen on google.com.br, Dec 20 2026) are plain
+// links with Reddit's translated title and a " : r/sub" suffix, often cut short.
+async function testSearchRedditSitelinks() {
+  const a = 'https://www.reddit.com/r/whatsapp/comments/1abc23/unable_to_change_privacy_settings/';
+  const b = 'https://www.reddit.com/r/whatsapp/comments/1def45/whatsapp_could_not_change_my_privacy_settings_error/';
+  const main = 'https://www.reddit.com/r/whatsapp/comments/1ghi67/whatsapp_was_not_able_to_change_privacy_settings/';
+  const dom = page('<div id="search"><div id="rso"><div class="MjjYud" id="c">' +
+    `<a id="site" href="${main}"><img alt=""><span>Reddit · r/whatsapp</span><span>9 comments · 1 year ago</span></a>` +
+    `<a id="title" href="${main}"><h3>Whatsapp was not able to change privacy settings</h3></a>` +
+    `<div>Estou tentando mudar a última vez <a id="more" href="${main}#:~:text=x">Read more</a></div>` +
+    `<div><a id="s1" href="${a}">Impossível alterar as <b>configurações de privacidade</b> : r ...</a><span>9 posts</span></div>` +
+    `<div><a id="s2" href="${b}">O <b>Whatsapp não conseguiu</b> alterar as <b>configurações</b> ...</a><span>9 posts</span></div>` +
+    `<div><a id="s3" href="${a}">Unable to change privacy settings : r/whatsapp</a></div>` +
+    '<a id="all" href="/search?q=site:www.reddit.com">More results from www.reddit.com</a>' +
+    '</div></div></div>', 'https://www.google.com.br/search?q=whatsapp+nao+conseguiu');
+  const { document } = dom.window;
+  dom.window.eval(code.search());
+  await sleep(300);
+  const text = id => document.querySelector('#' + id).textContent;
+  assert.equal(text('s1'), 'Unable to change privacy settings');
+  assert.equal(document.querySelector('#s1').title, 'Impossível alterar as configurações de privacidade : r ...');
+  assert.equal(text('s2'), 'Whatsapp could not change my privacy settings error');
+  assert.equal(text('s3'), 'Unable to change privacy settings : r/whatsapp', 'Original sitelinks are kept');
+  assert.equal(text('title'), 'Whatsapp was not able to change privacy settings');
+  assert.equal(text('site'), 'Reddit · r/whatsapp9 comments · 1 year ago', 'Site-name line is left alone');
+  assert.equal(text('more'), 'Read more');
+  assert.equal(text('all'), 'More results from www.reddit.com');
+  dom.window.close();
+}
+
+async function testSearchRedditRerender(thread, pt, card, fixed) {
+  const dom = page('<div id="search"><div id="rso">' + card('plain', thread) + '</div></div>',
+    'https://www.google.com.br/search?q=tim+sweeney+csam');
+  const { document } = dom.window;
+  dom.window.eval(code.search());
+  await sleep(300);
+  const get = id => ({ href: document.querySelector('#' + id + ' a').href, h3: document.querySelector('#' + id + ' h3') });
   // Google re-renders the card with the translated title again: fixed before
   // the next paint (same microtask checkpoint), not after a timer.
   get('plain').h3.textContent = pt;
