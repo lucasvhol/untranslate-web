@@ -109,7 +109,7 @@ When combining the two, uBO can strip Reddit's translation parameter before the 
 | Site / module | Behavior | Userscript | AdGuard | uBO |
 | :--- | :--- | :---: | :---: | :---: |
 | Google Search | Restore verified original result titles and snippets via Google's own controls | Yes | Yes | — |
-| Reddit in Google Search | Reconstruct original titles from thread URL slugs; translated title remains in a tooltip | Yes | Yes | — |
+| Reddit in Google Search | Reconstruct original titles (and sitelinks below them) from thread URL slugs; translated title remains in a tooltip | Yes | Yes | — |
 | Google Translate | Redirect full-page translated proxies to their original sites; preserve the translation editor | Yes | Yes | — |
 | Microsoft Learn | Redirect machine-translated documentation to English (`en-us`); keep human translations | Yes | Yes | — |
 | Reddit | Remove `tl` translation parameters from links and page navigation | Yes | Yes | Network only |

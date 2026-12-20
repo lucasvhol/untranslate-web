@@ -18,7 +18,7 @@ import sys
 ROOT = Path(__file__).parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'filters'
-VERSION = '0.9.2'
+VERSION = '0.9.3'
 NAME = 'Untranslate Web'
 # The only place the repository is named. GitHub redirects renamed repositories,
 # raw.githubusercontent.com included, but new installs should use the current name.
@@ -441,7 +441,7 @@ def userscript() -> str:
         f'// @updateURL    {RAW_FILTERS}/{USERSCRIPT}',
         f'// @downloadURL  {RAW_FILTERS}/{USERSCRIPT}',
         f'// @supportURL   {REPO}/issues',
-        f'// @icon         {RAW}/assets/icon.png?v=0.9.2',
+        f'// @icon         {RAW}/assets/icon.png?v=0.9.3',
         '// @license      MIT',
         '// @run-at       document-start',
         # Several modules call page-owned APIs (YouTube's player methods on

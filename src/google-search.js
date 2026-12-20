@@ -129,6 +129,12 @@
     .replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(word => word.length >= 3);
   // Returns the slug as a title when the shown title is a translation of it.
   // Short slugs (e.g. non-Latin titles) give no signal.
+  const subredditSuffix = /\s+[:|\-–]\s+r(?:\/[\w-]*)?\s*(?:\.\.\.|…)?$/i;
+  // Sitelinks under a result ("Impossível alterar ... : r/whatsapp") are plain
+  // links with no h3. Only a text-only link counts: the site-name line (favicon,
+  // cite, "Reddit · r/x · 9 comments") and other decorated links are left alone.
+  const sitelink = link => !link.querySelector('h3, img, svg, cite, [role="img"]') &&
+    !/[·›]/.test(link.textContent);
   const slugTitle = (link, heading) => {
     try {
       const url = target(link.href);
@@ -136,7 +142,8 @@
       if (!match) return null;
       const slug = decodeURIComponent(match[1]).replace(/_/g, ' ').trim();
       const slugWords = new Set(words(slug));
-      const title = heading.textContent.trim();
+      // Sitelinks end in " : r/subreddit", often cut short ("Title : r ...").
+      const title = heading.textContent.trim().replace(subredditSuffix, '');
       const cut = /(?:\.\.\.|…)$/.test(title);
       const titleWords = words(title.replace(/(?:\.\.\.|…)$/, ''));
       if (cut) titleWords.pop(); // The last word may be cut off.
@@ -163,7 +170,7 @@
     if (!card || !eligible(card)) return;
     const original = translatedReddit(link.href);
     if (original) link.href = original;
-    const heading = link.querySelector('h3') || link.closest('h3');
+    const heading = link.querySelector('h3') || link.closest('h3') || (sitelink(link) ? link : null);
     if (!heading || !parsed(heading, card)) return;
     const title = slugTitle(link, heading);
     if (!title) return;
