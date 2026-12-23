@@ -393,6 +393,74 @@ async function testTitlesExtras() {
   assert.equal(document.querySelector('.ytp-videowall-still-info-title').textContent, 'Original zzzzzzzzzzz');
 }
 
+// A tab title is read back with whitespace collapsed. Comparing it with the raw title
+// never matched, so every write caused the next one and the tab froze.
+async function testTabTitleWithDoubleSpaceSettles() {
+  const dom = page('', 'https://www.youtube.com/watch?v=abcdefghijk');
+  const { document, Document } = dom.window;
+  document.title = 'traduzido - YouTube';
+  const native = Object.getOwnPropertyDescriptor(Document.prototype, 'title');
+  let writes = 0;
+  Object.defineProperty(document, 'title', {
+    configurable: true,
+    get: () => native.get.call(document),
+    // Past the limit writes are dropped, so a regression fails here instead of hanging the run.
+    set: value => { if (++writes <= 20) native.set.call(document, value); },
+  });
+  dom.window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ title: 'Vines  Vol.  7' }) });
+  dom.window.eval(code.titles());
+  await sleep(450);
+  assert.equal(document.title, 'Vines Vol. 7 - YouTube');
+  assert.equal(writes, 1, 'The tab title is written once');
+}
+
+// With an IntersectionObserver, a changed card is updated on its own: no page-wide scan
+// per change or per fetched title. Covers new, reused and late-classed cards.
+async function testCardsUpdateWithoutPageScans() {
+  const dom = page('<div id="feed"></div>', 'https://www.youtube.com/');
+  const { document } = dom.window;
+  dom.window.IntersectionObserver = class {
+    constructor(callback) { this.callback = callback; }
+    observe(target) { setTimeout(() => this.callback([{ target, isIntersecting: true }]), 0); }
+    unobserve() {}
+  };
+  const requests = [];
+  dom.window.fetch = oembed(requests);
+  dom.window.eval(code.titles());
+  await sleep(300); // The initial scan.
+  let scans = 0;
+  const native = document.querySelectorAll.bind(document);
+  document.querySelectorAll = selector => { if (selector.includes('ytd-rich-grid-media')) scans++; return native(selector); };
+  const card = id => {
+    const el = document.createElement('ytd-video-renderer');
+    const link = document.createElement('a');
+    link.id = 'video-title'; link.href = `/watch?v=${id}`; link.textContent = 'traduzido';
+    el.append(link);
+    document.querySelector('#feed').append(el);
+    return link;
+  };
+  const links = [];
+  for (let i = 0; i < 6; i++) { links.push(card(`abcdefghij${i}`)); await sleep(60); }
+  await sleep(150);
+  links.forEach((link, i) => assert.equal(link.textContent, `Original abcdefghij${i}`));
+  links[0].href = '/watch?v=zzzzzzzzzzz'; // Reused while in view: the observer stays silent.
+  links[0].firstChild.nodeValue = 'outro traduzido';
+  await sleep(150);
+  assert.equal(links[0].textContent, 'Original zzzzzzzzzzz');
+  assert.equal(scans, 0, 'No page-wide scan for changed cards');
+  const late = document.createElement('a');
+  late.href = '/watch?v=lateclass00'; late.textContent = 'traduzido';
+  const lockup = document.createElement('yt-lockup-view-model');
+  lockup.append(late);
+  document.querySelector('#feed').append(lockup);
+  await sleep(50);
+  late.className = 'ytLockupMetadataViewModelTitle';
+  await sleep(1300);
+  assert.equal(late.textContent, 'Original lateclass00', 'The sweep finds a class set after insertion');
+  assert.ok(scans >= 1 && scans <= 3, `Sweeps are occasional (${scans})`);
+  assert.equal(new Set(requests).size, requests.length, 'No video is requested twice');
+}
+
 async function testShortsShelfTitle() {
   const dom = page(`<ytm-shorts-lockup-view-model><h3><a class="shortsLockupViewModelHostOutsideMetadataEndpoint" href="/shorts/shortsid000"><span class="ytAttributedStringHost">traduzido</span></a></h3></ytm-shorts-lockup-view-model>`, 'https://www.youtube.com/');
   dom.window.fetch = oembed([]);
@@ -1078,6 +1146,8 @@ async function main() {
   await testLongFeed();
   await testFetchRetry();
   await testTitlesExtras();
+  await testTabTitleWithDoubleSpaceSettles();
+  await testCardsUpdateWithoutPageScans();
   await testShortsShelfTitle();
   await testTitleStructurePreserved();
   await testTitleRerenderAndReusedLink();

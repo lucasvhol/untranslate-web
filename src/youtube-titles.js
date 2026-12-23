@@ -63,6 +63,7 @@
   const maxCachedTitles = 2000;
   let inFlight = 0;
   let timer;
+  let sweepTimer = null;
   let pumpTimer;
   const recentRequests = [];
   // oEmbed is a small cached JSON response. These bounds keep a fast scroll
@@ -230,7 +231,7 @@
 
   const fail = (id) => {
     const count = (failures.get(id)?.count || 0) + 1;
-    if (count >= maxRetries) { remember(id, null, false); failures.delete(id); return; }
+    if (count >= maxRetries) { remember(id, null, false); failures.delete(id); settle(id); return; }
     const delay = 5000 * 2 ** count;
     failures.delete(id);
     failures.set(id, { count, retryAt: Date.now() + delay });
@@ -257,15 +258,15 @@
         .then(response => {
           if (response.ok) return response.json();
           // 401/403/404 are final for this video; rate limits and 5xx are temporary.
-          if ([401, 403, 404].includes(response.status)) { remember(id, null); failures.delete(id); return null; }
+          if ([401, 403, 404].includes(response.status)) { remember(id, null); failures.delete(id); settle(id); return null; }
           fail(id);
           return null;
         })
         .then(data => {
-          if (data === null) { schedule(); return; } // Reveal what waited for it.
+          if (data === null) return;
           if (typeof data?.title === 'string' && data.title.trim()) remember(id, data.title.trim()); else remember(id, null);
           failures.delete(id);
-          schedule();
+          settle(id);
         })
         .catch(() => fail(id))
         .finally(() => { clearTimeout(deadline); queued.delete(id); inFlight--; pump(); });
@@ -316,6 +317,10 @@
     io.observe(el);
   };
   const forgetDetached = () => {
+    for (const [id, targets] of waiting) {
+      for (const el of targets) if (!el.isConnected) targets.delete(el);
+      if (!targets.size) waiting.delete(id);
+    }
     for (const el of watched) if (!el.isConnected) { io.unobserve(el); watched.delete(el); }
   };
   const isNear = el => {
@@ -326,24 +331,38 @@
 
   // Applies what is already known, without layout reads, so it can run inside the
   // MutationObserver callback, before the browser paints the translated text.
+  const waiting = new Map(); // id -> title elements to update once its title is known
   const applyKnown = (id, target, inView = false) => {
     if (!id) return false;
     targetIds.set(target, id);
     if (!cache.has(id)) {
+      if (!waiting.has(id)) waiting.set(id, new Set());
+      waiting.get(id).add(target);
       if (pending.has(target)) pendingFor.set(target, id);
       else if (pendingFor.get(target) !== id && typeof target.setAttribute === 'function') {
         pendingFor.set(target, id);
         pending.set(target, inView || near.has(target) ? Date.now() : 0);
         target.setAttribute(pendingAttr, '');
-        armReveal();
+        if (pending.get(target)) armReveal();
       }
-      if (!inView) watch(target);
+      if (!inView) {
+        watch(target);
+        // A reused row already near the viewport gets no new observer entry for its new video.
+        if (near.has(target)) request(id, true);
+      }
       return false;
     }
     const title = cache.get(id);
     if (typeof title === 'string') putTitle(target, title);
     reveal(target);
     return true;
+  };
+  // A title became known (or is known to have no original): update just what waited for it.
+  const settle = id => {
+    const targets = waiting.get(id);
+    waiting.delete(id);
+    for (const el of targets || []) if (el.isConnected && targetIds.get(el) === id) applyKnown(id, el);
+    if (id === pageId()) applyDocumentTitle(false);
   };
   // Known titles apply anywhere on the page; only unknown ones near the viewport are fetched.
   const apply = (id, target) => {
@@ -364,7 +383,9 @@
     // The document title is browser tab text, not part of the video metadata.
     const suffix = ' - YouTube';
     const unread = /^\(\d+\+?\) /.exec(document.title)?.[0] || '';
-    const wanted = unread + title + suffix;
+    // document.title reads back with whitespace runs collapsed. Compare the same form: a title
+    // with a double space would otherwise never match, and each write triggers this again.
+    const wanted = (unread + title + suffix).replace(/[\t\n\f\r ]+/g, ' ');
     if (document.title && document.title.endsWith(suffix) && document.title !== wanted) document.title = wanted;
   };
 
@@ -381,7 +402,21 @@
     const mini = document.querySelector(miniplayerSelector);
     if (mini) applyPage(document.querySelector('#movie_player')?.getVideoData?.()?.video_id, mini);
   };
-  const schedule = () => { if (timer) return; timer = setTimeout(() => { timer = null; scan(); }, 100); };
+  // Page-wide scan, for what no single changed element explains: navigation, a tab shown
+  // again, retries. Page changes are handled where they happen, so they only ask for an
+  // occasional one, which picks up elements whose class or id was set after insertion.
+  const schedule = () => {
+    if (timer) return;
+    clearTimeout(sweepTimer);
+    sweepTimer = null;
+    timer = setTimeout(() => { timer = null; scan(); }, 100);
+  };
+  const sweepMs = 1000;
+  const scheduleSweep = () => {
+    if (!io) { schedule(); return; } // Without an observer, only a scan knows what is in view.
+    if (timer || sweepTimer) return;
+    sweepTimer = setTimeout(() => { sweepTimer = null; scan(); }, sweepMs);
+  };
   document.addEventListener('yt-navigate-start', event => {
     const detail = event.detail || {};
     const endpoint = detail.endpoint || {};
@@ -392,7 +427,7 @@
   document.addEventListener('yt-navigate-finish', () => {
     navigatingTo = null;
     for (const id of queue.splice(0)) queued.delete(id);
-    if (io) forgetDetached();
+    forgetDetached();
     schedule();
   });
   document.addEventListener('visibilitychange', () => {
@@ -474,8 +509,12 @@
       if (documentTitle) applyDocumentTitle(true);
       if (activated) schedule();
       if (!roots.size) return;
-      for (const root of roots) applyKnownIn(root);
-      schedule();
+      let miniplayer = false;
+      for (const root of roots) {
+        applyKnownIn(root);
+        miniplayer = miniplayer || within(root, miniplayerSelector).length > 0;
+      }
+      if (miniplayer) schedule(); else scheduleSweep(); // Its video id comes from the player, not a link.
     }).observe(document.documentElement, {
       childList: true, characterData: true, subtree: true,
       attributes: true, attributeFilter: ['href', 'is-active'],
