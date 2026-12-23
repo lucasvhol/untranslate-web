@@ -1,6 +1,6 @@
 ! Title: Untranslate Web — Hide Google AI
 ! Description: Hide Google AI Overviews and AI Mode entry points. Cosmetic rules only.
-! Version: 0.11.0
+! Version: 0.11.1
 ! Expires: 3 days
 ! Homepage: https://github.com/lucasvhol/untranslate-web
 ! Subscription: https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/google-no-ai.txt

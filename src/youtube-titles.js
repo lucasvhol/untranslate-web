@@ -364,7 +364,9 @@
     // The document title is browser tab text, not part of the video metadata.
     const suffix = ' - YouTube';
     const unread = /^\(\d+\+?\) /.exec(document.title)?.[0] || '';
-    const wanted = unread + title + suffix;
+    // document.title reads back with whitespace runs collapsed. Compare the same form: a title
+    // with a double space would otherwise never match, and each write triggers this again.
+    const wanted = (unread + title + suffix).replace(/[\t\n\f\r ]+/g, ' ');
     if (document.title && document.title.endsWith(suffix) && document.title !== wanted) document.title = wanted;
   };
 

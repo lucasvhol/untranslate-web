@@ -393,6 +393,27 @@ async function testTitlesExtras() {
   assert.equal(document.querySelector('.ytp-videowall-still-info-title').textContent, 'Original zzzzzzzzzzz');
 }
 
+// A tab title is read back with whitespace collapsed. Comparing it with the raw title
+// never matched, so every write caused the next one and the tab froze.
+async function testTabTitleWithDoubleSpaceSettles() {
+  const dom = page('', 'https://www.youtube.com/watch?v=abcdefghijk');
+  const { document, Document } = dom.window;
+  document.title = 'traduzido - YouTube';
+  const native = Object.getOwnPropertyDescriptor(Document.prototype, 'title');
+  let writes = 0;
+  Object.defineProperty(document, 'title', {
+    configurable: true,
+    get: () => native.get.call(document),
+    // Past the limit writes are dropped, so a regression fails here instead of hanging the run.
+    set: value => { if (++writes <= 20) native.set.call(document, value); },
+  });
+  dom.window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ title: 'Vines  Vol.  7' }) });
+  dom.window.eval(code.titles());
+  await sleep(450);
+  assert.equal(document.title, 'Vines Vol. 7 - YouTube');
+  assert.equal(writes, 1, 'The tab title is written once');
+}
+
 async function testShortsShelfTitle() {
   const dom = page(`<ytm-shorts-lockup-view-model><h3><a class="shortsLockupViewModelHostOutsideMetadataEndpoint" href="/shorts/shortsid000"><span class="ytAttributedStringHost">traduzido</span></a></h3></ytm-shorts-lockup-view-model>`, 'https://www.youtube.com/');
   dom.window.fetch = oembed([]);
@@ -1078,6 +1099,7 @@ async function main() {
   await testLongFeed();
   await testFetchRetry();
   await testTitlesExtras();
+  await testTabTitleWithDoubleSpaceSettles();
   await testShortsShelfTitle();
   await testTitleStructurePreserved();
   await testTitleRerenderAndReusedLink();

@@ -18,7 +18,7 @@ import sys
 ROOT = Path(__file__).parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'filters'
-VERSION = '0.11.0'
+VERSION = '0.11.1'
 NAME = 'Untranslate Web'
 # The only place the repository is named. GitHub redirects renamed repositories,
 # raw.githubusercontent.com included, but new installs should use the current name.

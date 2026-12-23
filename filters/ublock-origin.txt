@@ -1,6 +1,6 @@
 ! Title: Untranslate Web — uBlock Origin
 ! Description: The parts of Untranslate Web that uBlock Origin can run: Reddit ?tl= removal. Install the userscript for Google, YouTube and the rest.
-! Version: 0.11.0
+! Version: 0.11.1
 ! Expires: 3 days
 ! Homepage: https://github.com/lucasvhol/untranslate-web
 !
