@@ -965,6 +965,16 @@ async function testUserscriptNoAiCollapse() {
   assert.ok(hidden('streamed'));
   dom.window.close();
 
+  // A "People also ask" answer is an AI node loaded into the question on click: only
+  // the answer may go, never the question (it used to vanish when clicked).
+  dom = run('<div id="search"><div id="rso"><div class="MjjYud" id="card"><div data-initq="q" id="list">' +
+    '<div class="related-question-pair" id="pair"><div role="button">Q?</div><div id="answer"></div></div></div></div></div></div>', { 'google-no-ai': true });
+  dom.window.document.getElementById('answer').innerHTML = '<div id="m-x-content">AI answer</div>';
+  await sleep(0);
+  const marked = [...dom.window.document.querySelectorAll('[data-untranslate-hidden]')].map(el => el.id);
+  assert.ok(!marked.some(id => ['pair', 'list', 'card'].includes(id)), `Collapse stays inside the question: ${marked}`);
+  dom.window.close();
+
   // Off by default: nothing is hidden.
   dom = run(`<div id="search"><div id="rso">${aiBlock('ai')}</div></div>`, null);
   assert.ok(!hiddenIn(dom.window)('ai'));
@@ -1020,6 +1030,7 @@ function testNoAiVariant() {
   const dom = page('<div id="wrap" jscontroller="a"><div jscontroller="b"><div><div data-async-type="folsrch">AI</div></div></div></div>' +
     '<div id="early" class="SLPe5b M8OgIe" jsname="Ya7sxe"><div class="NmCNL"><div id="oFNiHe"></div></div>AI Overview text</div>' +
     '<div id="early2" class="M8OgIe"><div><div id="oFNiHe"></div></div></div><div id="other" class="M8OgIe">not AI</div>' +
+    '<div id="rso2"><div class="MjjYud" id="paacard"><div class="A6K0A"><div data-initq="q" id="paalist"><div class="related-question-pair">Q?</div></div></div></div></div>' +
     '<div role="listitem" id="aimode"><a href="/search?q=x&udm=50">AI Mode</a></div>' +
     '<div role="listitem" id="images"><a href="/search?q=x&udm=2">Images</a></div>' +
     '<div id="rso"><div class="MjjYud" data-hveid="x"><a href="https://example.com/"><h3>organic</h3></a></div></div>', 'https://www.google.com/search?q=x');
@@ -1030,6 +1041,7 @@ function testNoAiVariant() {
   assert.ok(hidden.has(document.querySelector('#aimode')));
   assert.ok(hidden.has(document.querySelector('#early')), 'The wrapper in the first HTML chunk is hidden by CSS, before folsrch arrives');
   assert.ok(hidden.has(document.querySelector('#early2')));
+  assert.ok(hidden.has(document.querySelector('#paacard')), '"People also ask" is hidden from the start: its answers are AI');
   assert.ok(!hidden.has(document.querySelector('#other')), 'A reused class name alone hides nothing');
   assert.ok(!hidden.has(document.querySelector('#images')));
   assert.ok(![...hidden].some(el => el.closest('#rso')), 'Organic results are never hidden');

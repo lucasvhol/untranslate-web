@@ -18,7 +18,7 @@ import sys
 ROOT = Path(__file__).parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'filters'
-VERSION = '0.11.1'
+VERSION = '0.11.2'
 NAME = 'Untranslate Web'
 # The only place the repository is named. GitHub redirects renamed repositories,
 # raw.githubusercontent.com included, but new installs should use the current name.
@@ -63,6 +63,11 @@ GOOGLE_AI_SELECTORS = [
     'div.M8OgIe[jsname="Ya7sxe"]',
     'div.M8OgIe:has(> * > #oFNiHe)',
     'div[jscontroller]:has(> div[jscontroller] > div > [data-async-type="folsrch"])',
+    # "People also ask": since Dec 2026 each answer is an AI Mode reply (#m-x-content)
+    # loaded on click, so the section is hidden with the rest (verified live Dec 24:
+    # div.MjjYud > div.A6K0A > [data-initq] > .related-question-pair).
+    'div.MjjYud:has(> div > [data-initq] .related-question-pair)',
+    '[data-initq]:has(.related-question-pair)',
     '[data-async-type="folsrch"]',
     '#m-x-content',
     'a[href*="udm=50"]',
@@ -221,7 +226,7 @@ MODULES = [
            'youtube-details.js', probes=YOUTUBE_DETAILS_PROBES),
     # The AdGuard and uBlock lists get only the selectors; the userscript also runs
     # google-no-ai.js, which collapses the wrappers around the AI Overview.
-    Module('google-no-ai', 'Google Search', 'Hide AI Overviews and AI Mode', 'extra', tuple(GOOGLE_DOMAINS),
+    Module('google-no-ai', 'Google Search', 'Hide AI Overviews, AI Mode and "People also ask"', 'extra', tuple(GOOGLE_DOMAINS),
            'google-no-ai.js', css=tuple(GOOGLE_AI_SELECTORS), probes=GOOGLE_NO_AI_PROBES),
     Module('youtube-captions', 'YouTube', 'Turn off automatic caption translation', 'experimental', ('www.youtube.com',),
            EXPERIMENTAL_SRC / 'youtube-captions.js',
@@ -303,7 +308,7 @@ def main_filter(no_ai: bool = False) -> str:
     ai_note = ' Hides Google AI Overviews and AI Mode buttons.' if no_ai else ' Google AI Overviews and AI Mode are left untouched.'
     ai_section = [
         '!',
-        '! Google AI — hide AI Overviews and AI Mode entry points (cosmetic only).',
+        '! Google AI — hide AI Overviews, AI Mode entry points and "People also ask" (AI answers) (cosmetic only).',
         *no_ai_rules(),
     ] if no_ai else []
     return '\n'.join([
@@ -376,7 +381,7 @@ def module_filters() -> dict[str, str]:
         ]) + '\n'
     outputs['google-no-ai.txt'] = '\n'.join([
         f'! Title: {NAME} — Hide Google AI',
-        '! Description: Hide Google AI Overviews and AI Mode entry points. Cosmetic rules only.',
+        '! Description: Hide Google AI Overviews, AI Mode entry points and "People also ask", whose answers are AI. Cosmetic rules only.',
         f'! Version: {VERSION}',
         '! Expires: 3 days',
         f'! Homepage: {REPO}',
