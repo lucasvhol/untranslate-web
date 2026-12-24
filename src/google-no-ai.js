@@ -25,7 +25,10 @@
   const ai = 'div.M8OgIe[jsname="Ya7sxe"], div.M8OgIe:has(> * > #oFNiHe), ' +
     '[data-async-type="folsrch"], [id^="folsrch"], #m-x-content';
   // The walk never goes past these: they hold every result on the page.
-  const stop = 'html, body, main, [role="main"], #main, #rcnt, #center_col, #search, #rso, #botstuff';
+  // A "People also ask" question loads an AI answer inside itself when clicked; the
+  // walk must hide that answer, never the question or the list around it.
+  const stop = 'html, body, main, [role="main"], #main, #rcnt, #center_col, #search, #rso, #botstuff, ' +
+    '.related-question-pair, [data-initq]';
   // Content that is not part of the AI Overview: organic titles, "People also ask"
   // questions, other result blocks and links that leave Google.
   const keep = 'h3, [data-initq], .related-question-pair, .MjjYud, [data-dsrp], a[href]';
