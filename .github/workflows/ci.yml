@@ -1,4 +1,4 @@
-name: Test filters
+name: CI
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ jobs:
           python-version: '3.11'
       - run: npm ci
       - run: npm test
-      - run: python build.py --check
+      - run: python scripts/build.py --check
 
   # Separate job so an experimental failure never reads as a main-filter failure.
   experimental:
@@ -32,5 +32,4 @@ jobs:
         with:
           python-version: '3.11'
       - run: npm ci
-      - run: node experimental/tests/experimental.cjs
-      - run: python experimental/build_experimental.py --check
+      - run: npm run test:experimental

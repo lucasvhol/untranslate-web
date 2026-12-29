@@ -3,7 +3,7 @@
 ! Version: 0.11.3
 ! Expires: 3 days
 ! Homepage: https://github.com/lucasvhol/untranslate-web
-! Subscription: https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/google-no-ai.txt
+! Subscription: https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-no-ai.txt
 ! Can be combined with the main filter or the individual subscriptions.
 ! Already included in original-language-no-ai-adguard.txt.
 !

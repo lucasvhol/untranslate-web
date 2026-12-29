@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+# Built by scripts/build.py: collapsed in diffs, left out of language stats
+dist/** linguist-generated=true

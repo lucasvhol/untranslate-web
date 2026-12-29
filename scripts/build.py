@@ -1,11 +1,12 @@
 """Build the AdGuard filter lists and the userscript from the reviewed JavaScript sources.
 
-    python build.py           write the generated files
-    python build.py --check   fail if the generated files are out of date
+    python scripts/build.py           write the generated files
+    python scripts/build.py --check   fail if the generated files are out of date
 
 Layout:
-    src/        readable JavaScript sources (src/lib/ holds shared @include helpers)
-    filters/    generated lists and userscript, the files people subscribe to
+    src/        readable JavaScript sources (src/lib/ holds shared @include helpers,
+                src/experimental/ the modules that are off by default)
+    dist/       generated lists and userscript, the files people subscribe to
 """
 from __future__ import annotations
 
@@ -15,19 +16,20 @@ import json
 import re
 import sys
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-OUT = ROOT / 'filters'
-VERSION = '0.11.3'
+OUT = ROOT / 'dist'
+VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+EXPERIMENTAL_VERSION = '0.4.0'  # The experimental list has its own version.
 NAME = 'Untranslate Web'
 # The only place the repository is named. GitHub redirects renamed repositories,
 # raw.githubusercontent.com included, but new installs should use the current name.
 GITHUB_REPO = 'lucasvhol/untranslate-web'
 REPO = f'https://github.com/{GITHUB_REPO}'
 RAW = f'https://raw.githubusercontent.com/{GITHUB_REPO}/main'
-RAW_FILTERS = f'{RAW}/filters'
-# File names stay as they were: they are part of every existing subscription URL.
-USERSCRIPT = 'original-language.user.js'
+RAW_DIST = f'{RAW}/dist'
+USERSCRIPT = 'untranslate-web.user.js'
+EXPERIMENTAL = 'original-language-experimental-adguard.txt'
 
 # Subscription URLs are permanent: raw.githubusercontent.com cannot redirect and AdGuard
 # ignores list-level redirect headers. Renaming or moving an output breaks every
@@ -153,7 +155,7 @@ YOUTUBE_DETAILS_PROBES = (
           when='ytd-watch-metadata', snippets=1),
 )
 LEARN_PROBES = (Probe('Machine-translation marker', 'meta[name="ms.translationtype"]', check=False, snippets=1),)
-EXPERIMENTAL_SRC = ROOT / 'experimental' / 'src'
+EXPERIMENTAL_SRC = SRC / 'experimental'
 
 
 @dataclass(frozen=True)
@@ -164,7 +166,7 @@ class Module:
       main          on by default; in the main AdGuard lists
       extra         off by default; a separate opt-in (e.g. hiding Google AI)
       optional      off by default; optional-social-originals.txt
-      experimental  off by default; experimental/ add-on list
+      experimental  off by default; its own add-on list
     """
     id: str
     site: str                      # section of the userscript settings panel
@@ -317,7 +319,7 @@ def main_filter(no_ai: bool = False) -> str:
         f'! Version: {VERSION}',
         '! Expires: 3 days',
         f'! Homepage: {REPO}',
-        f'! Subscription: {RAW_FILTERS}/{filename}',
+        f'! Subscription: {RAW_DIST}/{filename}',
         '! Source: https://greasyfork.org/en/scripts/570066-google-search-no-auto-translate (MIT, adapted)',
         '! Source: https://github.com/zpix1/yt-anti-translate (MIT core, adapted)',
         '! Requires a TRUSTED AdGuard custom filter and browser User Scripts permission for JavaScript rules.',
@@ -352,11 +354,30 @@ def optional_filter() -> str:
         f'! Version: {VERSION}',
         '! Expires: 3 days',
         f'! Homepage: {REPO}',
-        f'! Subscription: {RAW_FILTERS}/optional-social-originals.txt',
+        f'! Subscription: {RAW_DIST}/optional-social-originals.txt',
         '! Requires trusted JS rules. Test before keeping this filter enabled.',
         MODULE['social-originals'].script_rule(),
         MODULE['youtube-details'].script_rule(),
     ]) + '\n'
+
+
+def experimental_filter() -> str:
+    """An add-on list with only the experimental modules, compiled exactly like the main ones."""
+    lines = [
+        f'! Title: {NAME} — EXPERIMENTAL add-ons',
+        '! Description: Experimental ideas from other anti-translation extensions, reimplemented. '
+        f'Use together with a main {NAME} filter; nothing here duplicates it.',
+        f'! Version: {EXPERIMENTAL_VERSION}',
+        '! Expires: 1 day',
+        f'! Homepage: {REPO}/blob/main/docs/experimental.md',
+        f'! Subscription: {RAW_DIST}/{EXPERIMENTAL}',
+        '! Requires a TRUSTED AdGuard custom filter for JavaScript rules.',
+        '! No code was copied from the GPL/AGPL projects named below; see docs/experimental.md.',
+    ]
+    for module in MODULES:
+        if module.group == 'experimental':
+            lines += ['!', f'! {module.note}', module.script_rule()]
+    return '\n'.join(lines) + '\n'
 
 
 def module_filters() -> dict[str, str]:
@@ -372,7 +393,7 @@ def module_filters() -> dict[str, str]:
             f'! Version: {VERSION}',
             '! Expires: 3 days',
             f'! Homepage: {REPO}',
-            f'! Subscription: {RAW_FILTERS}/{filename}',
+            f'! Subscription: {RAW_DIST}/{filename}',
             '! Requires a TRUSTED AdGuard custom filter for JavaScript rules.',
             '! Do not combine with the all-in-one filter.',
             '!',
@@ -385,7 +406,7 @@ def module_filters() -> dict[str, str]:
         f'! Version: {VERSION}',
         '! Expires: 3 days',
         f'! Homepage: {REPO}',
-        f'! Subscription: {RAW_FILTERS}/google-no-ai.txt',
+        f'! Subscription: {RAW_DIST}/google-no-ai.txt',
         '! Can be combined with the main filter or the individual subscriptions.',
         '! Already included in original-language-no-ai-adguard.txt.',
         '!',
@@ -458,8 +479,8 @@ def userscript() -> str:
         f'// @version      {VERSION}',
         '// @description  Stop automatic translation on Google, YouTube, Reddit, Microsoft Learn and social sites. Settings in the userscript menu.',
         f'// @homepageURL  {REPO}',
-        f'// @updateURL    {RAW_FILTERS}/{USERSCRIPT}',
-        f'// @downloadURL  {RAW_FILTERS}/{USERSCRIPT}',
+        f'// @updateURL    {RAW_DIST}/{USERSCRIPT}',
+        f'// @downloadURL  {RAW_DIST}/{USERSCRIPT}',
         f'// @supportURL   {REPO}/issues',
         f'// @icon         {RAW}/assets/icon.png?v=0.11.3',
         '// @license      MIT',
@@ -477,7 +498,7 @@ def userscript() -> str:
         *[f'// @match        {pattern}' for pattern in match_patterns(domains)],
         '// ==/UserScript==',
         '',
-        '// Generated by build.py. Edit src/, experimental/src/ and the MODULES list in build.py, not this file.',
+        '// Generated by scripts/build.py. Edit src/ and the MODULES list in scripts/build.py, not this file.',
         '// Settings: open the userscript manager menu on any supported site and choose "Settings".',
         '(() => {',
         "  'use strict';",
@@ -491,7 +512,7 @@ def userscript() -> str:
     return '\n'.join(lines) + '\n'
 
 
-def write_outputs(outputs: dict[Path, str], check: bool, command: str) -> int:
+def write_outputs(outputs: dict[Path, str], check: bool) -> int:
     """Write the files, or with check=True report any that differ from what is on disk."""
     stale = []
     for target, content in outputs.items():
@@ -506,7 +527,7 @@ def write_outputs(outputs: dict[Path, str], check: bool, command: str) -> int:
             target.write_bytes(data)
             print(f'{name}: {len(data):,} bytes')
     if stale:
-        print(f'Out of date, run {command}: ' + ', '.join(stale), file=sys.stderr)
+        print('Out of date, run python scripts/build.py: ' + ', '.join(stale), file=sys.stderr)
         return 1
     return 0
 
@@ -525,6 +546,7 @@ def build_outputs() -> dict[Path, str]:
         USERSCRIPT: userscript(),
         UBLOCK[False]: ublock_filter(),
         UBLOCK[True]: ublock_filter(no_ai=True),
+        EXPERIMENTAL: experimental_filter(),
         **module_filters(),
     }
     return {OUT / name: content for name, content in filters.items()}
@@ -537,7 +559,7 @@ def main() -> int:
         print('Probe selectors not used by their module, update the probes in build.py: ' + '; '.join(stale), file=sys.stderr)
         return 1
     outputs = build_outputs()
-    status = write_outputs(outputs, check, 'python build.py')
+    status = write_outputs(outputs, check)
     extra = unexpected_files(OUT, set(outputs))
     if extra:
         print('Not produced by build.py, delete or add to it: ' + ', '.join(extra), file=sys.stderr)

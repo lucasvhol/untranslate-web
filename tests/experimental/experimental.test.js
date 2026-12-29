@@ -1,12 +1,12 @@
 // Behaviour tests for the compiled experimental rules (jsdom), separate from npm test.
-//   node experimental/tests/experimental.cjs
+//   npm run test:experimental
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const rules = fs.readFileSync(path.join(__dirname, '..', 'filters', 'original-language-experimental-adguard.txt'), 'utf8')
+const rules = fs.readFileSync(path.join(__dirname, '..', '..', 'dist', 'original-language-experimental-adguard.txt'), 'utf8')
   .split('\n').filter(line => line.includes('#%#'));
 const compiled = marker => {
   const found = rules.filter(rule => rule.includes(marker));

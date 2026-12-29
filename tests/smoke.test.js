@@ -1,6 +1,6 @@
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const { read, mainRules, code } = require('./helpers.cjs');
+const { read, mainRules, code } = require('./helpers.js');
 
 async function testAudio() {
   let interval;

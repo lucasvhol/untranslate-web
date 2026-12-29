@@ -40,7 +40,7 @@ It does not translate content itself. It restores original content where the sit
 
 | Method | Recommended for | Coverage | Install |
 | :--- | :--- | :--- | :--- |
-| [Userscripts](#userscripts) | Most users, including Chrome, Edge, Brave and Firefox | All modules, including optional and experimental ones | [**Install userscript**](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/original-language.user.js) |
+| [Userscripts](#userscripts) | Most users, including Chrome, Edge, Brave and Firefox | All modules, including optional and experimental ones | [**Install userscript**](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/untranslate-web.user.js) |
 | [AdGuard](#adguard) | Users with support for trusted JavaScript rules | Main features, with separate add-ons | [Choose a list](#subscription-catalog) |
 | [uBlock Origin](#ublock-origin) | Users who prefer network and cosmetic filters | Reddit URL cleanup and optional Google AI hiding | [Choose a list](#ublock-origin-lists) |
 
@@ -52,7 +52,7 @@ It does not translate content itself. It restores original content where the sit
 The recommended distribution is one script with a built-in settings panel.
 
 1. Install a manager from the [compatibility matrix](#compatibility).
-2. Open [**original-language.user.js**](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/original-language.user.js), review the permissions and confirm the installation.
+2. Open [**untranslate-web.user.js**](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/untranslate-web.user.js), review the permissions and confirm the installation.
 3. On Chromium, enable **Allow user scripts** in the manager's extension details where required. Older Chromium versions may require Developer mode instead.
 4. Open a supported website. The manager checks for updates using the script's update metadata.
 
@@ -132,8 +132,8 @@ Select **one** main list. The translation features are identical; the No AI edit
 
 | Edition | Google AI | Installation |
 | :--- | :--- | :--- |
-| Standard | Unchanged | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Foriginal-language-adguard.txt&title=Untranslate%20Web%20-%20Standard) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/original-language-adguard.txt) |
-| No AI | Hidden | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Foriginal-language-no-ai-adguard.txt&title=Untranslate%20Web%20-%20No%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/original-language-no-ai-adguard.txt) |
+| Standard | Unchanged | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foriginal-language-adguard.txt&title=Untranslate%20Web%20-%20Standard) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-adguard.txt) |
+| No AI | Hidden | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foriginal-language-no-ai-adguard.txt&title=Untranslate%20Web%20-%20No%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-no-ai-adguard.txt) |
 
 ### Individual AdGuard modules
 
@@ -141,15 +141,15 @@ Use these instead of a main list to select individual features.
 
 | Module | Purpose | Installation |
 | :--- | :--- | :--- |
-| Google Search | Restore original results and reconstruct translated Reddit titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fgoogle-search.txt&title=Untranslate%20Web%20-%20Google%20Search) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/google-search.txt) |
-| Google Translate | Leave full-page translation proxies | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fgoogle-translate.txt&title=Untranslate%20Web%20-%20Google%20Translate) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/google-translate.txt) |
-| Microsoft Learn | Redirect machine-translated documentation to en-us | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fmicrosoft-learn.txt&title=Untranslate%20Web%20-%20Microsoft%20Learn) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/microsoft-learn.txt) |
-| Reddit | Remove translation parameters and clean links | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Freddit.txt&title=Untranslate%20Web%20-%20Reddit) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/reddit.txt) |
-| YouTube titles | Restore original video titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-titles.txt&title=Untranslate%20Web%20-%20YouTube%20titles) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-titles.txt) |
-| YouTube thumbnails | Prefer original thumbnails | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-thumbnails.txt&title=Untranslate%20Web%20-%20YouTube%20thumbnails) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-thumbnails.txt) |
-| YouTube description snippets | Prefer original description snippets in search | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-snippets.txt&title=Untranslate%20Web%20-%20YouTube%20snippets) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-snippets.txt) |
-| YouTube audio | Prefer original audio tracks | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fyoutube-audio.txt&title=Untranslate%20Web%20-%20YouTube%20audio) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/youtube-audio.txt) |
-| Hide Google AI | Hide AI Overviews, AI Mode entry points and "People also ask" | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fgoogle-no-ai.txt&title=Untranslate%20Web%20-%20Hide%20Google%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/google-no-ai.txt) |
+| Google Search | Restore original results and reconstruct translated Reddit titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fgoogle-search.txt&title=Untranslate%20Web%20-%20Google%20Search) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-search.txt) |
+| Google Translate | Leave full-page translation proxies | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fgoogle-translate.txt&title=Untranslate%20Web%20-%20Google%20Translate) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-translate.txt) |
+| Microsoft Learn | Redirect machine-translated documentation to en-us | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fmicrosoft-learn.txt&title=Untranslate%20Web%20-%20Microsoft%20Learn) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/microsoft-learn.txt) |
+| Reddit | Remove translation parameters and clean links | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Freddit.txt&title=Untranslate%20Web%20-%20Reddit) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/reddit.txt) |
+| YouTube titles | Restore original video titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-titles.txt&title=Untranslate%20Web%20-%20YouTube%20titles) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-titles.txt) |
+| YouTube thumbnails | Prefer original thumbnails | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-thumbnails.txt&title=Untranslate%20Web%20-%20YouTube%20thumbnails) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-thumbnails.txt) |
+| YouTube description snippets | Prefer original description snippets in search | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-snippets.txt&title=Untranslate%20Web%20-%20YouTube%20snippets) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-snippets.txt) |
+| YouTube audio | Prefer original audio tracks | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-audio.txt&title=Untranslate%20Web%20-%20YouTube%20audio) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-audio.txt) |
+| Hide Google AI | Hide AI Overviews, AI Mode entry points and "People also ask" | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fgoogle-no-ai.txt&title=Untranslate%20Web%20-%20Hide%20Google%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-no-ai.txt) |
 
 The Hide Google AI module is cosmetic only and does not need Trusted. It can supplement the Standard list or individual modules, but is already included in the No AI edition.
 
@@ -159,8 +159,8 @@ These lists supplement a main list or the relevant individual modules. They are 
 
 | Add-on | Coverage | Installation |
 | :--- | :--- | :--- |
-| Social & YouTube details | Original social posts, descriptions and channel names | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Foptional-social-originals.txt&title=Untranslate%20Web%20-%20Optional%20Social%20and%20YouTube%20Details) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/optional-social-originals.txt) |
-| Experimental | Additional YouTube and Google Search restoration | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fexperimental%2Ffilters%2Foriginal-language-experimental-adguard.txt&title=Untranslate%20Web%20-%20Experimental) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/experimental/filters/original-language-experimental-adguard.txt) |
+| Social & YouTube details | Original social posts, descriptions and channel names | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foptional-social-originals.txt&title=Untranslate%20Web%20-%20Optional%20Social%20and%20YouTube%20Details) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/optional-social-originals.txt) |
+| Experimental | Additional YouTube and Google Search restoration | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foriginal-language-experimental-adguard.txt&title=Untranslate%20Web%20-%20Experimental) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-experimental-adguard.txt) |
 
 Both add-ons require trusted JavaScript support. Disable them first if a site starts behaving unexpectedly.
 
@@ -168,8 +168,8 @@ Both add-ons require trusted JavaScript support. Disable them first if a site st
 
 | Edition | Coverage | Installation |
 | :--- | :--- | :--- |
-| Standard | Reddit `$removeparam=tl` | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fublock-origin.txt&title=Untranslate%20Web%20-%20uBlock%20Origin) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/ublock-origin.txt) |
-| No AI | Reddit URL cleanup + Google AI hiding | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Ffilters%2Fublock-origin-no-ai.txt&title=Untranslate%20Web%20-%20uBlock%20Origin%20No%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/ublock-origin-no-ai.txt) |
+| Standard | Reddit `$removeparam=tl` | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fublock-origin.txt&title=Untranslate%20Web%20-%20uBlock%20Origin) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/ublock-origin.txt) |
+| No AI | Reddit URL cleanup + Google AI hiding | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fublock-origin-no-ai.txt&title=Untranslate%20Web%20-%20uBlock%20Origin%20No%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/ublock-origin-no-ai.txt) |
 
 Choose one. Unlike [Reroute Web](https://github.com/lucasvhol/reroute-web), this project's uBO distribution does not include a custom redirect scriptlet.
 
@@ -189,7 +189,7 @@ Choose one. Unlike [Reroute Web](https://github.com/lucasvhol/reroute-web), this
 
 The Google YouTube title module is more reliable with a userscript manager's cross-origin `GM_xmlhttpRequest` API. AdGuard's page-context request depends on YouTube's CORS response; if it is blocked, the module disables itself for the current tab.
 
-See the [experimental module documentation](experimental/README.md#modules) for implementation details, tests and research attribution.
+See the [experimental module documentation](docs/experimental.md#modules) for implementation details, tests and research attribution.
 
 ## Compatibility
 
@@ -220,7 +220,7 @@ Manifest V3 is not itself a reason a userscript manager is incompatible. The dec
 
 ## How it works
 
-The module manifest in [build.py](build.py) defines the domains, sources, grouping and enabled-by-default state for each feature. All published outputs are generated from that manifest and the corresponding JavaScript sources.
+The module manifest in [scripts/build.py](scripts/build.py) defines the domains, sources, grouping and enabled-by-default state for each feature. All published outputs are generated from that manifest and the corresponding JavaScript sources.
 
 ```mermaid
 flowchart TD
@@ -336,33 +336,29 @@ git clone https://github.com/lucasvhol/untranslate-web.git
 cd untranslate-web
 npm ci
 
-# Generate the main and experimental distributions
-python build.py
-python experimental/build_experimental.py
+# Generate everything in dist/
+python scripts/build.py
 
 # Run the main and experimental tests
 npm test
-node experimental/tests/experimental.cjs
+npm run test:experimental
 
 # Verify generated files are up to date
-python build.py --check
-python experimental/build_experimental.py --check
+python scripts/build.py --check
 ```
 
 CI runs the main and experimental suites in separate jobs. An experimental test failure is reported independently from the main-filter tests.
 
 | Path | Purpose |
 | :--- | :--- |
-| [build.py](build.py) | Module manifest, domain lists, version and main generation pipeline |
+| [scripts/build.py](scripts/build.py) | Module manifest, domain lists and generation pipeline |
 | [src/](src/) | Readable feature modules |
 | [src/lib/](src/lib/) | Shared helpers expanded through `@include` directives |
 | [src/userscript/](src/userscript/) | Settings panel, settings storage and cross-origin request helper |
-| [filters/](filters/) | Generated AdGuard and uBO lists and the userscript |
-| [tests/](tests/) | Main jsdom tests |
-| [experimental/src/](experimental/src/) | Experimental modules |
-| [experimental/build_experimental.py](experimental/build_experimental.py) | Experimental add-on generator |
-| [experimental/filters/](experimental/filters/) | Generated experimental filter |
-| [experimental/tests/](experimental/tests/) | Experimental jsdom tests |
+| [src/experimental/](src/experimental/) | Experimental modules, off by default |
+| [dist/](dist/) | Generated AdGuard and uBO lists and the userscript |
+| [tests/](tests/) | Main jsdom tests; [tests/experimental/](tests/experimental/) covers the experimental modules |
+| [docs/experimental.md](docs/experimental.md) | Experimental modules: details, risks and research |
 | [assets/](assets/) | Project artwork |
 
 > [!IMPORTANT]
@@ -373,9 +369,9 @@ CI runs the main and experimental suites in separate jobs. An experimental test 
 Bug reports, module improvements and new site suggestions are welcome.
 
 1. Check [existing issues](https://github.com/lucasvhol/untranslate-web/issues) and the relevant source module.
-2. Implement changes in `src/` or `experimental/src/`. Register new features in the `MODULES` manifest with the correct domains and group (`main`, `extra`, `optional`, or `experimental`).
+2. Implement changes in `src/`. Register new features in the `MODULES` manifest in `scripts/build.py` with the correct domains and group (`main`, `extra`, `optional`, or `experimental`).
 3. Regenerate outputs and add regression tests.
-4. When changing versions, keep `VERSION` in `build.py`, `package.json` and the package lock version synchronized. Update the separate experimental version when applicable.
+4. When changing versions, change `version` in `package.json` and the package lock; the build reads it from there. The experimental list has its own `EXPERIMENTAL_VERSION` in `scripts/build.py`.
 5. Run the checks above, test behavior in a real browser when possible and submit a [pull request](https://github.com/lucasvhol/untranslate-web/pulls).
 
 For bug reports, include the browser and version, manager or blocker and version, enabled modules, sample URL, original language, observed behavior and expected behavior.

@@ -5,7 +5,9 @@
   "description": "Build and test tooling for the Original Language filters.",
   "license": "MIT",
   "scripts": {
-    "test": "node tests/smoke.cjs && node tests/google.cjs && node tests/features.cjs && node tests/diagnostics.cjs"
+    "build": "python3 scripts/build.py",
+    "test": "node --test tests/*.test.js",
+    "test:experimental": "node --test tests/experimental/*.test.js"
   },
   "devDependencies": {
     "jsdom": "^25.0.1"
