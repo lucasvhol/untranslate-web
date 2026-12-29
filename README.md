@@ -1,30 +1,124 @@
 <div align="center">
 
-<img src="assets/icon.svg" alt="Untranslate Web" width="112" height="112">
+<img src="assets/icon.svg" alt="Untranslate Web icon" width="112" height="112">
 
 # Untranslate Web
 
 **Experience the web in its original language.**
 
-Restore original titles, text and audio across supported websites without disabling your ability to translate content manually.
-
-[![Tests](https://github.com/lucasvhol/untranslate-web/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lucasvhol/untranslate-web/actions/workflows/test.yml)
+[![CI](https://github.com/lucasvhol/untranslate-web/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lucasvhol/untranslate-web/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/github/package-json/v/lucasvhol/untranslate-web?label=version&color=4338ca)](package.json)
-[![License: MIT](https://img.shields.io/github/license/lucasvhol/untranslate-web?color=14b8a6)](LICENSE)
+[![License](https://img.shields.io/github/license/lucasvhol/untranslate-web?color=4338ca)](LICENSE)
+[![Userscript](https://img.shields.io/badge/userscript-install-4338ca)](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/untranslate-web.user.js)
 
-[![AdGuard](https://img.shields.io/badge/AdGuard-filters-68bc71)](#adguard)
-[![Userscripts](https://img.shields.io/badge/Userscripts-MV2%20%26%20MV3-f7b500)](#userscripts)
-[![uBlock Origin](https://img.shields.io/badge/uBlock%20Origin-filters-800000)](#ublock-origin)
-
-[Get started](#get-started) · [Features](#features) · [Subscription catalog](#subscription-catalog) · [Experimental](#experimental) · [Compatibility](#compatibility) · [FAQ](#faq) · [Contributing](#contributing)
+[Install](#install) · [Features](#features) · [Settings](#settings) · [How it works](#how-it-works) · [Compatibility](#compatibility) · [Known limitations](#known-limitations) · [FAQ](#faq) · [Development](#development)
 
 </div>
 
-## Overview
+---
 
 Untranslate Web reduces unwanted automatic translations on Google Search, YouTube, Reddit, Microsoft Learn and Google Translate proxies. Optional modules extend this behavior to social networks and additional YouTube metadata.
 
 It does not translate content itself. It restores original content where the site or its own endpoints make it available, preserving manual translation controls wherever possible.
+
+> [!NOTE]
+> Formerly **Original Language for AdGuard** (`adguard-original-language`). Links that contain `/filters/` no longer work. Install again from the links below.
+
+## Install
+
+| Method | Recommended for | Coverage | Install |
+| :--- | :--- | :--- | :--- |
+| [Userscript](#userscript) | Most users, including Chrome, Edge, Brave and Firefox | All modules, including optional and experimental ones | [**Install userscript**](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/untranslate-web.user.js) |
+| [AdGuard](#adguard) | Users with support for trusted JavaScript rules | Main features, with separate add-ons | [Choose a list](#filter-lists) |
+| [uBlock Origin](#ublock-origin) | Users who prefer network and cosmetic filters | Reddit URL cleanup and optional Google AI hiding | [Choose a list](#ublock-origin-lists) |
+
+> [!IMPORTANT]
+> Choose either the userscript or AdGuard for overlapping JavaScript features. Do not combine an all-in-one AdGuard list with its individual components. The limited uBlock Origin lists can complement the userscript; disable overlapping modules if you want to avoid duplicate processing.
+
+### Userscript
+
+1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
+2. On Chrome or Edge, turn on **Allow user scripts** for the manager in `chrome://extensions` → **Details**.
+3. Open this link and confirm:
+
+   **[Install Untranslate Web](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/untranslate-web.user.js)**
+
+4. Open a supported website.
+
+Your manager checks this repository for updates on its own. See [Compatibility](#compatibility) for other managers.
+
+### AdGuard
+
+1. Install a compatible [AdGuard product](https://adguard.com/).
+2. Choose a main list or individual modules in the [filter lists](#filter-lists).
+3. Click **Subscribe**. If the subscription dialog does not open, copy the **Raw** link into **Settings → Filters → Custom filters → Add custom filter**.
+4. Enable **Trusted** for JavaScript rules, save and reload open tabs.
+
+For Chromium Manifest V3, enable the browser's User Scripts API permission where required. In Chrome 138+, open `chrome://extensions` → AdGuard **Details** → **Allow user scripts**. See [AdGuard's User Scripts API guide](https://adguard.com/kb/adguard-browser-extension/user-scripts-api/) for other versions and browsers.
+
+Without trusted JavaScript support, the restoration modules cannot execute; ordinary network and cosmetic rules may still work.
+
+### uBlock Origin
+
+The published uBlock Origin lists contain only compatible network and cosmetic rules, not the AdGuard-specific `#%#` JavaScript rules. They do not require custom scriptlet resources.
+
+1. Open **uBlock Origin → Dashboard → Filter lists → Import**.
+2. Select a list in the [uBlock Origin lists](#ublock-origin-lists) using **Subscribe** or its **Raw** URL.
+3. Click **Apply changes**.
+4. For Google Search, YouTube and the remaining restoration features, install the userscript too.
+
+When combining the two, uBO can strip Reddit's translation parameter before the request, while the userscript handles page-level behavior. If you enable the No AI list, leave the equivalent userscript setting off to avoid duplicate cosmetic rules.
+
+### Filter lists
+
+#### Main AdGuard lists
+
+Select **one** main list. The translation features are identical; the No AI edition additionally hides Google's AI entry points.
+
+| Edition | Google AI | Installation |
+| :--- | :--- | :--- |
+| Standard | Unchanged | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foriginal-language-adguard.txt&title=Untranslate%20Web%20-%20Standard) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-adguard.txt) |
+| No AI | Hidden | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foriginal-language-no-ai-adguard.txt&title=Untranslate%20Web%20-%20No%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-no-ai-adguard.txt) |
+
+#### Individual AdGuard modules
+
+Use these instead of a main list to select individual features.
+
+| Module | Purpose | Installation |
+| :--- | :--- | :--- |
+| Google Search | Restore original results and reconstruct translated Reddit titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fgoogle-search.txt&title=Untranslate%20Web%20-%20Google%20Search) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-search.txt) |
+| Google Translate | Leave full-page translation proxies | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fgoogle-translate.txt&title=Untranslate%20Web%20-%20Google%20Translate) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-translate.txt) |
+| Microsoft Learn | Redirect machine-translated documentation to en-us | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fmicrosoft-learn.txt&title=Untranslate%20Web%20-%20Microsoft%20Learn) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/microsoft-learn.txt) |
+| Reddit | Remove translation parameters and clean links | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Freddit.txt&title=Untranslate%20Web%20-%20Reddit) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/reddit.txt) |
+| YouTube titles | Restore original video titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-titles.txt&title=Untranslate%20Web%20-%20YouTube%20titles) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-titles.txt) |
+| YouTube thumbnails | Prefer original thumbnails | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-thumbnails.txt&title=Untranslate%20Web%20-%20YouTube%20thumbnails) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-thumbnails.txt) |
+| YouTube description snippets | Prefer original description snippets in search | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-snippets.txt&title=Untranslate%20Web%20-%20YouTube%20snippets) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-snippets.txt) |
+| YouTube audio | Prefer original audio tracks | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-audio.txt&title=Untranslate%20Web%20-%20YouTube%20audio) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-audio.txt) |
+| Hide Google AI | Hide AI Overviews, AI Mode entry points and "People also ask" | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fgoogle-no-ai.txt&title=Untranslate%20Web%20-%20Hide%20Google%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-no-ai.txt) |
+
+The Hide Google AI module is cosmetic only and does not need Trusted. It can supplement the Standard list or individual modules, but is already included in the No AI edition.
+
+#### Optional add-ons
+
+These lists supplement a main list or the relevant individual modules. They are not required for userscript users: the same features are included in its settings panel.
+
+| Add-on | Coverage | Installation |
+| :--- | :--- | :--- |
+| Social & YouTube details | Original social posts, descriptions and channel names | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foptional-social-originals.txt&title=Untranslate%20Web%20-%20Optional%20Social%20and%20YouTube%20Details) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/optional-social-originals.txt) |
+| Experimental | Additional YouTube and Google Search restoration | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foriginal-language-experimental-adguard.txt&title=Untranslate%20Web%20-%20Experimental) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-experimental-adguard.txt) |
+
+Both add-ons require trusted JavaScript support. Disable them first if a site starts behaving unexpectedly.
+
+#### uBlock Origin lists
+
+| Edition | Coverage | Installation |
+| :--- | :--- | :--- |
+| Standard | Reddit `$removeparam=tl` | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fublock-origin.txt&title=Untranslate%20Web%20-%20uBlock%20Origin) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/ublock-origin.txt) |
+| No AI | Reddit URL cleanup + Google AI hiding | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fublock-origin-no-ai.txt&title=Untranslate%20Web%20-%20uBlock%20Origin%20No%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/ublock-origin-no-ai.txt) |
+
+Choose one. Unlike [Reroute Web](https://github.com/lucasvhol/reroute-web), this project's uBO distribution does not include a custom redirect scriptlet.
+
+## Features
 
 - **Original search results:** reveal Google's original title and snippet pairs and clean translated Reddit links.
 - **Original YouTube experience:** prefer original video titles and audio tracks rather than machine-translated titles and AI dubbing.
@@ -33,30 +127,43 @@ It does not translate content itself. It restores original content where the sit
 - **Opt-in extras:** hide Google AI features, restore social posts and additional metadata, or try experimental modules.
 - **Open-source and reproducible:** shared module manifest, generated distributions and automated tests.
 
-> [!NOTE]
-> Formerly **Original Language for AdGuard** (`adguard-original-language`). Existing published filenames are retained for compatibility. New installations should use the links below.
+| Site / module | Behavior | Userscript | AdGuard | uBO |
+| :--- | :--- | :---: | :---: | :---: |
+| Google Search | Restore verified original result titles and snippets via Google's own controls | Yes | Yes | — |
+| Reddit in Google Search | Reconstruct original titles (and sitelinks below them) from thread URL slugs; translated title remains in a tooltip | Yes | Yes | — |
+| Google Translate | Redirect full-page translated proxies to their original sites; preserve the translation editor | Yes | Yes | — |
+| Microsoft Learn | Redirect machine-translated documentation to English (`en-us`); keep human translations | Yes | Yes | — |
+| Reddit | Remove `tl` translation parameters from links and page navigation | Yes | Yes | Network only |
+| YouTube titles | Restore original titles on feeds, search, watch pages, Shorts, end screens and miniplayer | Yes | Yes | — |
+| YouTube thumbnails | Replace AI-translated thumbnails with the uploader's original, before paint | Yes | Yes | — |
+| YouTube description snippets | Restore the original description snippet under search results (YouTube's own player data, anonymous requests) | Yes | Yes | — |
+| YouTube audio | Prefer original audio tracks, including on supported Shorts players | Yes | Yes | — |
+| Google AI | Hide AI Overviews, AI Mode entry points and "People also ask" (its answers are AI) | Opt-in | No AI list | No AI list |
+| YouTube details | Restore original descriptions and channel names on watch pages | Opt-in | Optional list | — |
+| Social originals | Click known “Show original” controls on X, LinkedIn, Facebook, Instagram and Threads | Opt-in | Optional list | — |
+| Experimental modules | Untranslated captions, Google scroll guard and YouTube results in Google | Opt-in | Experimental list | — |
 
-## Get started
+Support indicates that the feature is included in the distribution, not that every live page or browser configuration has been verified. Website-specific restoration is best-effort.
 
-| Method | Recommended for | Coverage | Install |
-| :--- | :--- | :--- | :--- |
-| [Userscripts](#userscripts) | Most users, including Chrome, Edge, Brave and Firefox | All modules, including optional and experimental ones | [**Install userscript**](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/untranslate-web.user.js) |
-| [AdGuard](#adguard) | Users with support for trusted JavaScript rules | Main features, with separate add-ons | [Choose a list](#subscription-catalog) |
-| [uBlock Origin](#ublock-origin) | Users who prefer network and cosmetic filters | Reddit URL cleanup and optional Google AI hiding | [Choose a list](#ublock-origin-lists) |
+### Experimental
 
-> [!IMPORTANT]
-> Choose either the userscript or AdGuard for overlapping JavaScript features. Do not combine an all-in-one AdGuard list with its individual components. The limited uBlock Origin lists can complement the userscript; disable overlapping modules if you want to avoid duplicate processing.
+> [!WARNING]
+> These modules are opt-in and have not all been validated against live websites. They may break when Google or YouTube updates its interface.
 
-### Userscripts
+| Module | Scope | Behavior |
+| :--- | :--- | :--- |
+| Caption translation | Desktop YouTube | Remove automatic caption translation once per video without turning captions on or off |
+| Scroll guard | Google Search | Preserve scroll position when the main module reveals original results |
+| YouTube result titles | Google Search | Retrieve original video titles from YouTube oEmbed; preserve Google's title as a tooltip |
 
-The recommended distribution is one script with a built-in settings panel.
+**Userscripts:** enable the desired modules in Settings.  
+**AdGuard:** add the experimental subscription from the [optional add-ons](#optional-add-ons) catalog.
 
-1. Install a manager from the [compatibility matrix](#compatibility).
-2. Open [**untranslate-web.user.js**](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/untranslate-web.user.js), review the permissions and confirm the installation.
-3. On Chromium, enable **Allow user scripts** in the manager's extension details where required. Older Chromium versions may require Developer mode instead.
-4. Open a supported website. The manager checks for updates using the script's update metadata.
+The Google YouTube title module is more reliable with a userscript manager's cross-origin `GM_xmlhttpRequest` API. AdGuard's page-context request depends on YouTube's CORS response; if it is blocked, the module disables itself for the current tab.
 
-#### Settings
+See the [experimental module documentation](docs/experimental.md#modules) for implementation details, tests and research attribution.
+
+## Settings
 
 Open the userscript manager's toolbar menu on a supported site and select **Settings** under Untranslate Web.
 
@@ -82,141 +189,11 @@ Do not force content-world injection. If Content Security Policy or a manager pr
 
 </details>
 
-### AdGuard
+### Keeping a translated page
 
-1. Install a compatible [AdGuard product](https://adguard.com/).
-2. Choose a main list or individual modules in the [subscription catalog](#subscription-catalog).
-3. Click **Subscribe**. If the subscription dialog does not open, copy the **Raw** link into **Settings → Filters → Custom filters → Add custom filter**.
-4. Enable **Trusted** for JavaScript rules, save and reload open tabs.
+To deliberately open a machine-translated Microsoft Learn page or Google Translate proxy, append `#keep-translation` to its URL. The corresponding module remembers the opt-out for the current tab using session storage.
 
-For Chromium Manifest V3, enable the browser's User Scripts API permission where required. In Chrome 138+, open `chrome://extensions` → AdGuard **Details** → **Allow user scripts**. See [AdGuard's User Scripts API guide](https://adguard.com/kb/adguard-browser-extension/user-scripts-api/) for other versions and browsers.
-
-Without trusted JavaScript support, the restoration modules cannot execute; ordinary network and cosmetic rules may still work.
-
-### uBlock Origin
-
-The published uBlock Origin lists contain only compatible network and cosmetic rules, not the AdGuard-specific `#%#` JavaScript rules. They do not require custom scriptlet resources.
-
-1. Open **uBlock Origin → Dashboard → Filter lists → Import**.
-2. Select a list in the [uBlock Origin catalog](#ublock-origin-lists) using **Subscribe** or its **Raw** URL.
-3. Click **Apply changes**.
-4. For Google Search, YouTube and the remaining restoration features, install the userscript too.
-
-When combining the two, uBO can strip Reddit's translation parameter before the request, while the userscript handles page-level behavior. If you enable the No AI list, leave the equivalent userscript setting off to avoid duplicate cosmetic rules.
-
-## Features
-
-| Site / module | Behavior | Userscript | AdGuard | uBO |
-| :--- | :--- | :---: | :---: | :---: |
-| Google Search | Restore verified original result titles and snippets via Google's own controls | Yes | Yes | — |
-| Reddit in Google Search | Reconstruct original titles (and sitelinks below them) from thread URL slugs; translated title remains in a tooltip | Yes | Yes | — |
-| Google Translate | Redirect full-page translated proxies to their original sites; preserve the translation editor | Yes | Yes | — |
-| Microsoft Learn | Redirect machine-translated documentation to English (`en-us`); keep human translations | Yes | Yes | — |
-| Reddit | Remove `tl` translation parameters from links and page navigation | Yes | Yes | Network only |
-| YouTube titles | Restore original titles on feeds, search, watch pages, Shorts, end screens and miniplayer | Yes | Yes | — |
-| YouTube thumbnails | Replace AI-translated thumbnails with the uploader's original, before paint | Yes | Yes | — |
-| YouTube description snippets | Restore the original description snippet under search results (YouTube's own player data, anonymous requests) | Yes | Yes | — |
-| YouTube audio | Prefer original audio tracks, including on supported Shorts players | Yes | Yes | — |
-| Google AI | Hide AI Overviews, AI Mode entry points and "People also ask" (its answers are AI) | Opt-in | No AI list | No AI list |
-| YouTube details | Restore original descriptions and channel names on watch pages | Opt-in | Optional list | — |
-| Social originals | Click known “Show original” controls on X, LinkedIn, Facebook, Instagram and Threads | Opt-in | Optional list | — |
-| Experimental modules | Untranslated captions, Google scroll guard and YouTube results in Google | Opt-in | Experimental list | — |
-
-Support indicates that the feature is included in the distribution, not that every live page or browser configuration has been verified. Website-specific restoration is best-effort.
-
-## Subscription catalog
-
-### Main AdGuard lists
-
-Select **one** main list. The translation features are identical; the No AI edition additionally hides Google's AI entry points.
-
-| Edition | Google AI | Installation |
-| :--- | :--- | :--- |
-| Standard | Unchanged | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foriginal-language-adguard.txt&title=Untranslate%20Web%20-%20Standard) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-adguard.txt) |
-| No AI | Hidden | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foriginal-language-no-ai-adguard.txt&title=Untranslate%20Web%20-%20No%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-no-ai-adguard.txt) |
-
-### Individual AdGuard modules
-
-Use these instead of a main list to select individual features.
-
-| Module | Purpose | Installation |
-| :--- | :--- | :--- |
-| Google Search | Restore original results and reconstruct translated Reddit titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fgoogle-search.txt&title=Untranslate%20Web%20-%20Google%20Search) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-search.txt) |
-| Google Translate | Leave full-page translation proxies | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fgoogle-translate.txt&title=Untranslate%20Web%20-%20Google%20Translate) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-translate.txt) |
-| Microsoft Learn | Redirect machine-translated documentation to en-us | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fmicrosoft-learn.txt&title=Untranslate%20Web%20-%20Microsoft%20Learn) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/microsoft-learn.txt) |
-| Reddit | Remove translation parameters and clean links | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Freddit.txt&title=Untranslate%20Web%20-%20Reddit) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/reddit.txt) |
-| YouTube titles | Restore original video titles | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-titles.txt&title=Untranslate%20Web%20-%20YouTube%20titles) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-titles.txt) |
-| YouTube thumbnails | Prefer original thumbnails | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-thumbnails.txt&title=Untranslate%20Web%20-%20YouTube%20thumbnails) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-thumbnails.txt) |
-| YouTube description snippets | Prefer original description snippets in search | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-snippets.txt&title=Untranslate%20Web%20-%20YouTube%20snippets) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-snippets.txt) |
-| YouTube audio | Prefer original audio tracks | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fyoutube-audio.txt&title=Untranslate%20Web%20-%20YouTube%20audio) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/youtube-audio.txt) |
-| Hide Google AI | Hide AI Overviews, AI Mode entry points and "People also ask" | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fgoogle-no-ai.txt&title=Untranslate%20Web%20-%20Hide%20Google%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/google-no-ai.txt) |
-
-The Hide Google AI module is cosmetic only and does not need Trusted. It can supplement the Standard list or individual modules, but is already included in the No AI edition.
-
-### Optional add-ons
-
-These lists supplement a main list or the relevant individual modules. They are not required for userscript users: the same features are included in its settings panel.
-
-| Add-on | Coverage | Installation |
-| :--- | :--- | :--- |
-| Social & YouTube details | Original social posts, descriptions and channel names | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foptional-social-originals.txt&title=Untranslate%20Web%20-%20Optional%20Social%20and%20YouTube%20Details) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/optional-social-originals.txt) |
-| Experimental | Additional YouTube and Google Search restoration | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Foriginal-language-experimental-adguard.txt&title=Untranslate%20Web%20-%20Experimental) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-experimental-adguard.txt) |
-
-Both add-ons require trusted JavaScript support. Disable them first if a site starts behaving unexpectedly.
-
-### uBlock Origin lists
-
-| Edition | Coverage | Installation |
-| :--- | :--- | :--- |
-| Standard | Reddit `$removeparam=tl` | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fublock-origin.txt&title=Untranslate%20Web%20-%20uBlock%20Origin) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/ublock-origin.txt) |
-| No AI | Reddit URL cleanup + Google AI hiding | [Subscribe](https://subscribe.adblockplus.org/?location=https%3A%2F%2Fraw.githubusercontent.com%2Flucasvhol%2Funtranslate-web%2Fmain%2Fdist%2Fublock-origin-no-ai.txt&title=Untranslate%20Web%20-%20uBlock%20Origin%20No%20AI) · [Raw](https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/ublock-origin-no-ai.txt) |
-
-Choose one. Unlike [Reroute Web](https://github.com/lucasvhol/reroute-web), this project's uBO distribution does not include a custom redirect scriptlet.
-
-## Experimental
-
-> [!WARNING]
-> These modules are opt-in and have not all been validated against live websites. They may break when Google or YouTube updates its interface.
-
-| Module | Scope | Behavior |
-| :--- | :--- | :--- |
-| Caption translation | Desktop YouTube | Remove automatic caption translation once per video without turning captions on or off |
-| Scroll guard | Google Search | Preserve scroll position when the main module reveals original results |
-| YouTube result titles | Google Search | Retrieve original video titles from YouTube oEmbed; preserve Google's title as a tooltip |
-
-**Userscripts:** enable the desired modules in Settings.  
-**AdGuard:** add the experimental subscription from the [optional add-ons](#optional-add-ons) catalog.
-
-The Google YouTube title module is more reliable with a userscript manager's cross-origin `GM_xmlhttpRequest` API. AdGuard's page-context request depends on YouTube's CORS response; if it is blocked, the module disables itself for the current tab.
-
-See the [experimental module documentation](docs/experimental.md#modules) for implementation details, tests and research attribution.
-
-## Compatibility
-
-### Userscript managers
-
-| Manager | Chromium (Chrome / Edge / Brave) | Firefox | Notes |
-| :--- | :---: | :---: | :--- |
-| [Tampermonkey](https://www.tampermonkey.net/) | MV3 | Available | Also available for Safari; page-world access required for some modules |
-| [Violentmonkey](https://violentmonkey.github.io/get-it/) | **MV3** | MV2 | Official Chromium MV3 distribution; legacy MV2 builds where supported |
-| [ScriptCat](https://docs.scriptcat.org/en/docs/use/use/) | **MV3** | MV2 stable / MV3 beta | Compatible GM APIs and expected page injection |
-| [Greasemonkey](https://www.greasespot.net/) 4+ | — | Limited / not recommended | No full compatibility with the legacy GM API and page-world requirements |
-
-The userscript declares `GM_getValue`, `GM_setValue`, `GM_registerMenuCommand`, `GM_xmlhttpRequest` and `@connect www.youtube.com`. See [ScriptCat's API documentation](https://docs.scriptcat.org/en/docs/dev/api/) for its supported APIs. Manager availability and expected API compatibility are not a completed live-browser test matrix.
-
-### Content blockers
-
-| Product | Support | Notes |
-| :--- | :--- | :--- |
-| AdGuard Browser Extension (MV2 / MV3) | Conditional | Requires trusted JavaScript rules and browser permissions for full functionality |
-| AdGuard for Windows / macOS / Android | Conditional | Depends on the product's filtering and trusted JavaScript capabilities |
-| AdGuard for iOS / Safari | Limited / not verified | Do not assume arbitrary custom JavaScript support; use a compatible userscript manager where available |
-| Full uBlock Origin | Partial | Published lists provide Reddit URL cleanup and optional Google AI hiding |
-| uBlock Origin Lite | Not supported by this distribution | Use the userscript instead |
-| Brave Shields and other blockers | Not supported by this distribution | Use the userscript instead |
-| AdGuard DNS / AdGuard Home | Not supported | DNS filtering cannot restore webpage content |
-
-Manifest V3 is not itself a reason a userscript manager is incompatible. The decisive factors are the granted APIs, site permissions and execution context.
+Browser-level translation is separate from this project. Configure it in the browser's language settings (for Chrome: `chrome://settings/languages`).
 
 ## How it works
 
@@ -245,13 +222,34 @@ flowchart TD
 | Redirects | Open the original site instead of a translation proxy |
 | Cosmetic rules | Hide Google AI entry points when enabled. The userscript adds them before the page is parsed and also collapses the empty wrappers around the AI Overview |
 
-### Keeping a translated page
+## Compatibility
 
-To deliberately open a machine-translated Microsoft Learn page or Google Translate proxy, append `#keep-translation` to its URL. The corresponding module remembers the opt-out for the current tab using session storage.
+### Userscript managers
 
-Browser-level translation is separate from this project. Configure it in the browser's language settings (for Chrome: `chrome://settings/languages`).
+| Manager | Chromium (Chrome / Edge / Brave) | Firefox | Notes |
+| :--- | :---: | :---: | :--- |
+| [Tampermonkey](https://www.tampermonkey.net/) | MV3 | Available | Also available for Safari; page-world access required for some modules |
+| [Violentmonkey](https://violentmonkey.github.io/get-it/) | **MV3** | MV2 | Official Chromium MV3 distribution; legacy MV2 builds where supported |
+| [ScriptCat](https://docs.scriptcat.org/en/docs/use/use/) | **MV3** | MV2 stable / MV3 beta | Compatible GM APIs and expected page injection |
+| [Greasemonkey](https://www.greasespot.net/) 4+ | — | Limited / not recommended | No full compatibility with the legacy GM API and page-world requirements |
 
-## Privacy and limitations
+The userscript declares `GM_getValue`, `GM_setValue`, `GM_registerMenuCommand`, `GM_xmlhttpRequest` and `@connect www.youtube.com`. See [ScriptCat's API documentation](https://docs.scriptcat.org/en/docs/dev/api/) for its supported APIs. Manager availability and expected API compatibility are not a completed live-browser test matrix.
+
+### Content blockers
+
+| Product | Support | Notes |
+| :--- | :--- | :--- |
+| AdGuard Browser Extension (MV2 / MV3) | Conditional | Requires trusted JavaScript rules and browser permissions for full functionality |
+| AdGuard for Windows / macOS / Android | Conditional | Depends on the product's filtering and trusted JavaScript capabilities |
+| AdGuard for iOS / Safari | Limited / not verified | Do not assume arbitrary custom JavaScript support; use a compatible userscript manager where available |
+| Full uBlock Origin | Partial | Published lists provide Reddit URL cleanup and optional Google AI hiding |
+| uBlock Origin Lite | Not supported by this distribution | Use the userscript instead |
+| Brave Shields and other blockers | Not supported by this distribution | Use the userscript instead |
+| AdGuard DNS / AdGuard Home | Not supported | DNS filtering cannot restore webpage content |
+
+Manifest V3 is not itself a reason a userscript manager is incompatible. The decisive factors are the granted APIs, site permissions and execution context.
+
+## Known limitations
 
 Untranslate Web is not a universal translation blocker. If the original text is unavailable to the browser or a supported endpoint, it cannot reliably reconstruct it.
 
@@ -329,6 +327,8 @@ Remove the script from your userscript manager or remove the subscriptions from 
 
 ## Development
 
+`scripts/build.py` compiles the modules in `src/` into the lists and the userscript in `dist/`. Edit `src/`, never `dist/`: the build overwrites it. The built files are committed so they can be installed straight from GitHub, and CI fails when they are out of date.
+
 Requirements: Python 3.11 and Node.js 22 (the versions used in CI), plus npm.
 
 ```bash
@@ -349,6 +349,8 @@ python scripts/build.py --check
 
 CI runs the main and experimental suites in separate jobs. An experimental test failure is reported independently from the main-filter tests.
 
+### Project structure
+
 | Path | Purpose |
 | :--- | :--- |
 | [scripts/build.py](scripts/build.py) | Module manifest, domain lists and generation pipeline |
@@ -364,7 +366,7 @@ CI runs the main and experimental suites in separate jobs. An experimental test 
 > [!IMPORTANT]
 > Edit source modules and the manifest, not generated output. Subscription paths and userscript update URLs are public interfaces: do not rename them without preserving a generated compatibility copy.
 
-## Contributing
+### Contributing
 
 Bug reports, module improvements and new site suggestions are welcome.
 
