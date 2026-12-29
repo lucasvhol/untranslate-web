@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/untranslate-robot-purple.png" alt="Untranslate Web" width="112" height="112">
+<img src="assets/icon.svg" alt="Untranslate Web" width="112" height="112">
 
 # Untranslate Web
 
