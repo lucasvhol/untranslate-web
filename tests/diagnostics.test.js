@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
-const { read } = require('./helpers.cjs');
+const { read } = require('./helpers.js');
 
 const VERSION = require('../package.json').version;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -43,7 +43,7 @@ function run(html, url, { settings = null, debug = false, clipboard = true } = {
     GM_registerMenuCommand: (name, callback) => { if (name === 'Settings') openSettings = callback; },
   });
   if (clipboard) window.GM_setClipboard = text => copied.push(text);
-  window.eval(read('original-language.user.js'));
+  window.eval(read('untranslate-web.user.js'));
   return { dom, window, warnings, copied, openSettings: () => openSettings() };
 }
 
@@ -196,7 +196,7 @@ function testStaleProbeGuard() {
     "assert build.stale_probes() == ['google-search: div.tF2Cxc'], build.stale_probes()",
     "assert build.selector_parts('a:has(b, c), d') == ['a:has(b, c)', 'd']",
   ].join('\n');
-  execFileSync(python, ['-B', '-c', script], { cwd: path.join(__dirname, '..'), stdio: 'inherit' });
+  execFileSync(python, ['-B', '-c', script], { cwd: path.join(__dirname, '..', 'scripts'), stdio: 'inherit' });
 }
 
 async function main() {

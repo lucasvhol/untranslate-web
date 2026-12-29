@@ -5,16 +5,16 @@ An **add-on** list that you subscribe to *next to* one of the main Untranslate W
 **Userscript users don't need this list.** The userscript already contains every module below, switched off by default. Turn them on one by one in the userscript's **Settings** panel.
 
 ```
-https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/experimental/filters/original-language-experimental-adguard.txt
+https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/original-language-experimental-adguard.txt
 ```
 
 Add it as a **trusted** custom filter in AdGuard, the same way as the main list. Every module is untested on live sites. If something breaks, disable this list first.
 
-If you subscribed to `experimental/original-language-experimental-adguard.txt` (without `filters/`), it no longer updates. Add the URL above and remove the old one.
+If you subscribed to this list at an address with `experimental/` in it, it no longer updates. Add the URL above and remove the old one.
 
 ## Modules
 
-| Module (`src/`) | Sites | What it does | Idea from |
+| Module (`src/experimental/`) | Sites | What it does | Idea from |
 |---|---|---|---|
 | `youtube-captions.js` | www.youtube.com | When captions come up **auto-translated** (the active track has `translationLanguage`), it shows the same track untranslated. It never turns captions on or off, and it only checks once per video, so if you pick auto-translate again yourself, that choice stays. | YouTube-No-Translation |
 | `google-scroll-guard.js` | Google Search | When the main filter clicks "Ver original" (a programmatic click, so `isTrusted === false`), it holds the scroll position until the layout settles (at most 2 s). Your own clicks, wheel, touch and keys are never blocked, and the back-button scroll restore is not affected. | no-google-search-translation (#44) |
@@ -29,12 +29,12 @@ lnoss calls oEmbed from the extension background, which has a host permission. A
 ## Build and test
 
 ```
-python experimental/build_experimental.py           # writes filters/*.txt
-python experimental/build_experimental.py --check
-node experimental/tests/experimental.cjs            # jsdom behaviour tests
+python scripts/build.py           # writes dist/
+python scripts/build.py --check
+npm run test:experimental         # jsdom behaviour tests
 ```
 
-The modules are declared in the `MODULES` manifest in `build.py` with `group='experimental'`. This build takes them from there and compiles them with the same `rule()` compiler as the main lists; `build.py` also puts them in the userscript, off by default. CI runs both checks in a separate `experimental` job, so a failure there never marks the main filters red.
+The modules are declared in the `MODULES` manifest in `scripts/build.py` with `group='experimental'`. The build compiles them with the same `rule()` compiler as the main lists, and also puts them in the userscript, off by default. CI runs these tests in a separate `experimental` job, so a failure there never marks the main filters red.
 
 ## Review of the three projects
 
@@ -74,9 +74,9 @@ This repository is MIT. Copying code from any of the three would make the result
 
 ## Would this port to a userscript?
 
-Yes, with no rewrite. Each module is a self-contained IIFE using only DOM and page APIs, which is the same shape the main `build.py` already wraps into `original-language.user.js`.
+Yes, with no rewrite. Each module is a self-contained IIFE using only DOM and page APIs, which is the same shape the main `scripts/build.py` already wraps into `untranslate-web.user.js`.
 
 - `youtube-captions.js` needs the page world (player methods). That is the same need as `youtube-audio.js`, so `@inject-into auto` / `@grant none` apply.
 - `google-youtube-titles.js` would work **better** as a userscript. With `@grant GM_xmlhttpRequest` and `@connect www.youtube.com` it gets around CORS, which an AdGuard rule can't. That `@grant` turns on the manager's sandbox, so the module would need its own script, or a page-world bridge.
 
-A separate userscript repo would need a userscript section in `build_experimental.py`, with `@match` rules from `build.match_patterns()`. That's about 30 lines.
+A separate userscript repo would need its own userscript section in `scripts/build.py`, with `@match` rules from `match_patterns()`. That's about 30 lines.

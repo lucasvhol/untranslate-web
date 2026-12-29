@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { read, mainRules, optionalRules, code } = require('./helpers.cjs');
+const { read, mainRules, optionalRules, code } = require('./helpers.js');
 
 function testProxy() {
   for (const [href, expected] of [

@@ -3,7 +3,7 @@
 ! Version: 0.11.3
 ! Expires: 3 days
 ! Homepage: https://github.com/lucasvhol/untranslate-web
-! Subscription: https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/filters/microsoft-learn.txt
+! Subscription: https://raw.githubusercontent.com/lucasvhol/untranslate-web/main/dist/microsoft-learn.txt
 ! Requires a TRUSTED AdGuard custom filter for JavaScript rules.
 ! Do not combine with the all-in-one filter.
 !

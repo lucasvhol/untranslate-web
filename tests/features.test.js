@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
-const { read, code } = require('./helpers.cjs');
+const { read, code } = require('./helpers.js');
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const page = (html, url) => new JSDOM(`<!doctype html><html><body>${html}</body></html>`, { url, runScripts: 'outside-only', pretendToBeVisual: true });
@@ -824,7 +824,7 @@ function testDebugIsOptIn() {
 // Runs the userscript with stubbed browser globals. `gm` is the saved settings object
 // (undefined = manager without GM_* APIs); `local` holds legacy localStorage keys.
 function userscriptRun(hostname, { local = {}, gm } = {}) {
-  const source = read('original-language.user.js');
+  const source = read('untranslate-web.user.js');
   const window = { addEventListener() {} };
   const url = `https://${hostname}/search?q=x`;
   const context = { window, URL, localStorage: { getItem: key => local[key] ?? null }, location: { hostname, pathname: '/search', href: url, replace() {} },
@@ -836,7 +836,7 @@ function userscriptRun(hostname, { local = {}, gm } = {}) {
 }
 
 function testUserscript() {
-  const source = read('original-language.user.js');
+  const source = read('untranslate-web.user.js');
   const header = source.slice(0, source.indexOf('// ==/UserScript=='));
   for (const grant of ['GM_getValue', 'GM_setValue', 'GM_registerMenuCommand', 'GM_xmlhttpRequest', 'GM_setClipboard']) {
     assert.match(header, new RegExp(`@grant\\s+${grant}\\n`));
@@ -846,7 +846,7 @@ function testUserscript() {
   assert.match(header, /@inject-into\s+auto\n/, 'Violentmonkey must prefer the page world but fall back when CSP blocks it');
   assert.match(header, /@sandbox\s+raw\n/, 'Tampermonkey must run in the page world (MAIN_WORLD)');
   assert.match(header, /@run-at\s+document-start\n/);
-  assert.match(header, /@updateURL\s+https:\/\/raw\.githubusercontent\.com\/lucasvhol\/untranslate-web\/main\/filters\/original-language\.user\.js\n/);
+  assert.match(header, /@updateURL\s+https:\/\/raw\.githubusercontent\.com\/lucasvhol\/untranslate-web\/main\/dist\/untranslate-web\.user\.js\n/);
   assert.match(source, /@match\s+\*:\/\/www\.google\.com\.br\/\*/);
   assert.match(source, /@match\s+\*:\/\/\*\.translate\.goog\/\*/);
   assert.match(source, /@match\s+\*:\/\/m\.youtube\.com\/\*|@match\s+\*:\/\/\*\.youtube\.com\/\*/);
@@ -889,7 +889,7 @@ async function testUserscriptSettingsPanel() {
     GM_setValue: (key, value) => saved.push([key, value]),
     GM_registerMenuCommand: (name, callback) => { assert.equal(name, 'Settings'); openSettings = callback; },
   });
-  window.eval(read('original-language.user.js'));
+  window.eval(read('untranslate-web.user.js'));
   assert.equal(typeof openSettings, 'function', 'Settings are registered in the manager menu');
   openSettings();
   openSettings(); // A second click does not open a second panel.
@@ -936,7 +936,7 @@ async function testUserscriptNoAiCollapse() {
   const run = (html, settings) => {
     const dom = page(html, 'https://www.google.com/search?q=x');
     Object.assign(dom.window, { GM_getValue: (key, fallback) => (key === 'settings' ? settings : fallback), GM_setValue() {} });
-    dom.window.eval(read('original-language.user.js'));
+    dom.window.eval(read('untranslate-web.user.js'));
     return dom;
   };
   const hiddenIn = window => id => window.getComputedStyle(window.document.getElementById(id)).display === 'none';
@@ -984,7 +984,7 @@ async function testUserscriptNoAiCollapse() {
 // Cosmetic rules run before any script module, one CSS rule per selector, and a
 // module that throws does not stop the ones after it.
 function testUserscriptIsolation() {
-  const source = read('original-language.user.js');
+  const source = read('untranslate-web.user.js');
   const firstJs = source.indexOf(', js)');
   const css = source.indexOf('// google-no-ai (extra, css)');
   assert.ok(css > 0 && css < firstJs, 'Cosmetic rules come before every script module');
